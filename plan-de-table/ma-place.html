@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notre mariage</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/charte.css?v=202701010000">
+<link rel="stylesheet" href="plan.css?v=202701010000">
+<style>
+  main{max-width:620px;margin:0 auto;padding:30px 16px 60px}
+  .recherche{margin:26px auto 0;max-width:420px;text-align:center}
+  .recherche input{font-size:1.25rem;text-align:center;padding:12px 8px;font-family:"Cormorant Garamond",serif}
+  .resultats{margin-top:18px;display:flex;flex-direction:column;gap:14px}
+  .resultat{padding:22px 20px;text-align:center}
+  .resultat .qui{font-family:"Cormorant Garamond",serif;font-size:1.6rem;font-style:italic;color:var(--bleu-nuit)}
+  .resultat .table-nom{font-family:"Cormorant Garamond",serif;font-size:2.4rem;color:var(--bleu-nuit);line-height:1.1;margin-top:4px}
+  .resultat .table-num{letter-spacing:.3em;text-transform:uppercase;font-size:.78rem;color:#8a6a24}
+  .resultat .voisins{margin-top:12px;font-size:.98rem;color:var(--encre-douce)}
+  .resultat .voisins b{font-weight:500;color:var(--encre)}
+  .resultat button{margin-top:14px}
+  .mini{margin-top:12px;background:#fff;border:1px solid var(--perle)}
+  .mini svg{width:100%;height:auto;display:block}
+  .mini .table:not(.surb){opacity:.55}
+  .mini .table .siege.cible circle{stroke:#b8913f;stroke-width:6;fill:#f3e7c6}
+  .info{text-align:center;font-style:italic;color:var(--encre-douce);margin-top:18px}
+  .papillon{display:block;width:44px;margin:30px auto 0;opacity:.8}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('fp-avant');setTimeout(function(){document.documentElement.classList.remove('fp-avant')},5000)}</script>
+</head>
+<body>
+<main>
+  <header class="entete-site" data-titre="Trouvez votre table" data-sous="Tapez votre prénom ou votre nom :<br>votre table, sa place dans la salle et vos voisins apparaissent aussitôt."></header>
+  <div class="recherche">
+    <label class="champ" for="q" style="text-align:center">Votre prénom ou votre nom</label>
+    <input type="search" id="q" autocomplete="off" placeholder="Ex. Jeanne, ou Martin" enterkeyhint="search">
+  </div>
+  <p class="info" id="info"></p>
+  <div class="resultats" id="resultats"></div>
+  <span id="pap"></span>
+</main>
+<footer class="pied-bleu" id="pied"></footer>
+<script src="../assets/vendor/supabase.min.js"></script>
+<script src="../assets/commun.js?v=202701010000"></script>
+<script>compterVisite('plan');</script>
+<script src="../assets/ouverture.js?v=202701010000"></script>
+<script src="../assets/plan-geometrie.js?v=202701010000"></script>
+<script>
+/* Page invités : aucun lien vers le reste du site, client sans session.
+   Les données viennent de deux fonctions en base qui ne renvoient que le plan publié. */
+$('#pap').remove();
+$('#pied').innerHTML = piedBleu();
+const sbInvite = CONFIGURE ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false } }) : null;
+let geo = null, minuterie = null, derniere = '';
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${defsPlan()}</svg>`);
+
+(async () => {
+  if (!sbInvite) return;
+  const { data } = await sbInvite.rpc('noce_plan_public');
+  geo = data;
+  if (!geo) { $('#info').innerHTML = 'Le plan de table est encore en train de se dessiner.<br>Il sera dévoilé quelques jours avant le mariage : revenez bientôt !'; $('#q').disabled = true; }
+})();
+
+$('#q').addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(chercher, 300); });
+async function chercher(){
+  const q = $('#q').value.trim();
+  if (q === derniere) return; derniere = q;
+  const r = $('#resultats');
+  if (q.length < 3) { r.innerHTML = ''; $('#info').textContent = q ? 'Encore une lettre ou deux…' : ''; return; }
+  const { data, error } = await sbInvite.rpc('noce_trouver_ma_place', { recherche: q });
+  if (q !== $('#q').value.trim()) return;
+  if (error) { $('#info').textContent = 'La recherche est indisponible pour le moment.'; return; }
+  $('#info').textContent = data.length ? '' : 'Personne à ce nom… essayez votre nom de famille, ou demandez à ' + CONFIG.COUPLE_ET + ' !';
+  r.innerHTML = '';
+  for (const p of data) {
+    const el = document.createElement('div'); el.className = 'resultat carte-papier cadre';
+    const voisins = (p.voisins || []).filter(Boolean);
+    el.innerHTML = `<div class="qui">${echap(p.nom)}</div>
+      <p class="capitales doux" style="margin:10px 0 2px">vous êtes attendu·e à la table</p>
+      ${p.table_numero ? `<div class="table-num">${/^\d+$/.test(p.table_numero) ? 'Table ' + echap(p.table_numero) : echap(p.table_numero)}</div>` : ''}
+      <div class="table-nom">${echap(p.table_nom || 'Table ' + (p.table_numero || ''))}</div>
+      ${voisins.length ? `<div class="voisins">avec ${voisins.map(v => `<b>${echap(v.split(' ')[0])}</b>`).join(', ').replace(/, ([^,]*)$/, ' et $1')}</div>` : ''}
+      ${geo ? '<button class="btn petit clair">Voir sur le plan</button><div class="mini" hidden></div>' : ''}`;
+    if (geo) {
+      el.querySelector('button').onclick = e => { const m = el.querySelector('.mini'); m.hidden = !m.hidden; e.target.textContent = m.hidden ? 'Voir sur le plan' : 'Masquer le plan'; if (!m.innerHTML) dessiner(m, p.table_id, p.place); };
+    }
+    r.appendChild(el);
+  }
+}
+
+function dessiner(cont, tid, place){
+  const { salle, tables, decors } = geo, m = 80;
+  let s = `<rect class="sol" x="0" y="0" width="${salle.l}" height="${salle.h}"/>`;
+  for (const d of decors || []) s += renduDecor(d);
+  for (const t of tables || []) s += renduTable({ ...t, sieges: [] }, { lecture: true, surbrillance: t.id === tid });
+  cont.innerHTML = `<svg viewBox="${-m} ${-m} ${salle.l + 2 * m} ${salle.h + 2 * m}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  const siege = cont.querySelector(`[data-siege="${tid}:${place}"]`); if (siege) siege.classList.add('cible');
+}
+</script>
+</body>
+</html>

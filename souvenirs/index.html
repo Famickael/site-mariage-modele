@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notre mariage</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/charte.css?v=202701010000">
+<style>
+  main{max-width:600px;margin:0 auto;padding:34px 16px 60px}
+  .note{max-width:460px;margin:22px auto 0;text-align:center;font-size:1rem;color:var(--encre-douce)}
+  .cta{text-align:center;margin-top:30px}
+  h2.titre-section{font-size:clamp(2rem,8vw,2.6rem);text-align:center;font-style:italic}
+
+  .zone{margin:24px auto 0;width:min(320px,86vw);aspect-ratio:1;border-radius:50%;position:relative;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:30px;
+    background:radial-gradient(circle at 35% 30%,#fff,var(--satin) 70%);border:1px solid var(--perle-fonce);box-shadow:var(--ombre);transition:.15s}
+  .zone::before{content:"";position:absolute;inset:10px;border-radius:50%;border:1px dashed var(--bleu-doux);opacity:.55}
+  .zone:hover,.depot.survol .zone{background:radial-gradient(circle at 35% 30%,#fff,var(--bleu-voile) 80%)}
+  .zone svg.fleche{width:40px;height:40px;stroke:var(--bleu);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .zone strong{font-family:"Cormorant Garamond",serif;font-size:1.45rem;font-weight:500;color:var(--bleu-nuit)}
+  .zone small{color:var(--encre-douce);font-style:italic}
+  .depot{position:relative}
+  .depot input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+
+  form{margin-top:22px}
+  ul.fichiers{list-style:none;padding:0;margin:8px 0 0}
+  ul.fichiers li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--perle)}
+  .vignette{width:64px;height:64px;object-fit:cover;background:var(--perle);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--perle-fonce);
+    display:flex;align-items:center;justify-content:center;color:var(--bleu);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+  .fichier-nom{font-size:.95rem;word-break:break-word}
+  .fichier-nom span{color:var(--encre-douce);font-style:italic}
+  .fichier-msg{margin-top:4px;font-size:.95rem;padding:4px 6px;min-height:34px}
+  .retirer{background:none;border:0;color:var(--encre-douce);cursor:pointer;font:inherit;font-size:1.4rem;line-height:1;padding:2px 6px}
+  .retirer:hover{color:var(--erreur)}
+  .barre{height:3px;background:var(--perle);margin-top:6px;overflow:hidden;border-radius:2px}
+  .barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bleu),var(--or));transition:width .2s}
+  .etat{font-size:.85rem;color:var(--encre-douce);font-style:italic;margin-top:2px}
+  .etat.ok{color:var(--ok)} .etat.err{color:var(--erreur)}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+  .global-etat{text-align:center;margin-top:14px;font-style:italic;color:var(--encre-douce);min-height:1.5em}
+  .global-etat.err{color:var(--erreur)}
+  .progression{margin:22px auto 0;max-width:460px}
+  .progression .etape{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-size:.75rem}
+  .progression .barre{height:6px;margin-top:8px}
+  .progression .detail{display:flex;justify-content:space-between;font-size:.88rem;color:var(--encre-douce);font-style:italic;margin-top:6px}
+  #done{text-align:center;padding:50px 20px}
+  #done p{max-width:440px;margin:10px auto}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('fp-avant');setTimeout(function(){document.documentElement.classList.remove('fp-avant')},5000)}</script>
+</head>
+<body>
+<main>
+
+<section id="home">
+  <header class="entete-site" data-titre="Partagez vos souvenirs" data-sous="Une photo d'eux, une vidéo d'un moment partagé, un petit mot :<br>confiez-nous vos plus beaux souvenirs de {{COUPLE_ET}}."></header>
+  <p class="note">Tout ce que vous déposez ici sera projeté sur grand écran pendant la soirée du {{JOUR_MOIS}}, avec votre nom et vos mots.<br>Photos d'enfance, de voyages, de fêtes, vidéos de quelques secondes ou de plusieurs minutes : tout est bienvenu.<br>Vous pouvez revenir autant de fois que vous voulez, jusqu'au grand jour.</p>
+  <div class="cta"><button class="btn" id="btn-vers-envoi">Partager mes souvenirs</button></div>
+</section>
+
+<section id="upload" hidden>
+  <h2 class="titre-section">Vos souvenirs</h2>
+  <p class="centre doux" style="margin-top:4px">Photos ou vidéos, une ou plusieurs à la fois.</p>
+
+  <div class="depot" id="depot">
+    <label class="zone" id="zone-depot" for="input-fichiers" tabindex="0">
+      <svg class="fleche" viewBox="0 0 48 48"><path d="M24 34V12M14 22l10-10 10 10"/><path d="M8 34v6h32v-6"/></svg>
+      <strong id="depot-titre">Choisir des photos ou vidéos</strong>
+      <small id="depot-sous">ou glissez-les ici</small>
+    </label>
+    <input type="file" id="input-fichiers" multiple accept="image/*,video/*">
+  </div>
+
+  <form id="form" novalidate>
+    <label class="champ" for="nom">Votre nom <span class="italique" style="text-transform:none;letter-spacing:0">· il sera affiché avec vos souvenirs</span></label>
+    <input type="text" id="nom" autocomplete="name" placeholder="Prénom et nom">
+    <label class="champ" for="mot-global">Un mot pour {{COUPLE_ET}} <span class="italique" style="text-transform:none;letter-spacing:0">· facultatif, il sera projeté avec votre nom</span></label>
+    <textarea id="mot-global" rows="2" placeholder="Un souvenir, un vœu, une pensée… même sans photo."></textarea>
+
+    <div id="bloc-fichiers" hidden>
+      <label class="champ">Vos souvenirs <span class="italique" style="text-transform:none;letter-spacing:0">· ajoutez un mot à chacun si le cœur vous en dit</span></label>
+      <ul class="fichiers" id="liste"></ul>
+      <p class="centre" style="margin-top:12px"><button type="button" class="btn clair petit" id="btn-ajouter">Ajouter d'autres photos ou vidéos</button></p>
+    </div>
+
+    <div class="progression" id="progression" hidden>
+      <div class="etape" id="prog-etape">Préparation de l'envoi</div>
+      <div class="barre"><i id="prog-barre"></i></div>
+      <div class="detail"><span id="prog-pct">0 %</span><span id="prog-volume"></span><span id="prog-temps"></span></div>
+    </div>
+    <p class="global-etat" id="global-etat"></p>
+    <div class="actions">
+      <button type="button" class="btn clair" id="btn-retour">Retour</button>
+      <button type="submit" class="btn" id="btn-envoyer">Envoyer</button>
+    </div>
+  </form>
+</section>
+
+<section id="done" hidden>
+  <div class="monogramme" style="font-size:3rem" data-monogramme></div>
+  <h2 class="titre-section" style="margin-top:10px">Merci !</h2>
+  <div class="filet-or"><span>✦</span></div>
+  <p id="done-texte">Vos souvenirs sont bien arrivés, {{COUPLE_ET}} les découvriront bientôt.</p>
+  <p class="doux italique">Retour au début dans <span id="compte">10</span> secondes.</p>
+  <p style="margin-top:20px"><button class="btn" id="btn-accueil">Envoyer d'autres souvenirs</button></p>
+</section>
+
+</main>
+<footer class="pied-bleu" id="pied"></footer>
+
+<script src="../assets/vendor/supabase.min.js"></script>
+<script src="../assets/vendor/tus.min.js"></script>
+<script src="../assets/commun.js?v=202701010000"></script>
+<script>compterVisite('depot');</script>
+<script src="../assets/ouverture.js?v=202701010000"></script>
+<script>
+/* Page invités : aucun lien vers le reste du site.
+   Client sans session : un invité dépose toujours en anonyme (droit d'écrire, jamais de lire). */
+Object.assign(CONFIG, { CHUNK: 6 * 1024 * 1024, MAX_FILE_MB: 500, PARALLELE: 3, RETOUR_ACCUEIL_S: 25 });
+const sbInvite = (CONFIGURE && window.supabase && window.tus) ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
+const vues = { home: $('#home'), upload: $('#upload'), done: $('#done') };
+let fichiers = [];
+let envoiEnCours = false;
+let envoiId = null;   // réutilisé si l'invité réessaie après un échec partiel
+
+function montrer(nom){
+  Object.entries(vues).forEach(([k,el]) => el.hidden = (k !== nom));
+  window.scrollTo({top:0, behavior:'instant'});
+}
+$('#pied').innerHTML = piedBleu();
+reglage('depot_souvenirs', true).then(ouvert => {
+  if (ouvert) return;
+  $('#btn-vers-envoi').hidden = true;
+  $('.note').innerHTML = 'Le dépôt des souvenirs est fermé pour le moment.<br>Merci à tous ceux qui ont partagé les leurs !';
+});
+$('#btn-vers-envoi').onclick = () => montrer('upload');
+$('#btn-retour').onclick = () => { if (!envoiEnCours) { reinitialiser(); montrer('home'); } };
+$('#btn-accueil').onclick = () => { clearInterval(compteur); reinitialiser(); montrer('upload'); };
+
+const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 900);
+if (mobile) {
+  $('#depot-titre').textContent = 'Choisir depuis mon téléphone';
+  $('#depot-sous').textContent = 'photos, vidéos ou fichiers';
+}
+
+const input = $('#input-fichiers');
+input.addEventListener('change', () => { ajouterFichiers(input.files); input.value = ''; });
+$('#btn-ajouter').onclick = () => input.click();
+const depot = $('#depot');
+['dragenter','dragover'].forEach(ev => depot.addEventListener(ev, e => { e.preventDefault(); depot.classList.add('survol'); }));
+['dragleave','drop'].forEach(ev => depot.addEventListener(ev, e => { e.preventDefault(); depot.classList.remove('survol'); }));
+depot.addEventListener('drop', e => ajouterFichiers(e.dataTransfer.files));
+$('#zone-depot').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+
+function ajouterFichiers(liste){
+  const trop = [];
+  [...liste].forEach(file => {
+    if (file.size > CONFIG.MAX_FILE_MB * 1024 * 1024) { trop.push(file.name); return; }
+    if (fichiers.some(f => f.file.name === file.name && f.file.size === file.size)) return;
+    const f = { file, msg:'', chemin:null, journalise:false };
+    f.li = rendreLigne(f);
+    $('#liste').appendChild(f.li);
+    fichiers.push(f);
+  });
+  $('#bloc-fichiers').hidden = fichiers.length === 0;
+  if (trop.length) afficherEtat(`${trop.length > 1 ? 'Ces vidéos sont trop lourdes' : 'Cette vidéo est trop lourde'} (plus de ${CONFIG.MAX_FILE_MB} Mo) : ${trop.join(', ')}. Coupez-la en plusieurs morceaux, ou envoyez-la directement à ${CONFIG.COUPLE_ET}.`, true);
+  if ([...liste].some(f => /heic|heif/i.test(f.type + f.name))) afficherEtat('Photo au format HEIC (iPhone) : elle sera bien reçue, mais pourrait ne pas s\'afficher à la projection. Pour éviter cela : Réglages > Appareil photo > Formats > « Le plus compatible », ou envoyez-la depuis l\'app Photos.', true);
+}
+
+function rendreLigne(f){
+  const li = document.createElement('li');
+  const vig = document.createElement(f.file.type.startsWith('image/') ? 'img' : 'div');
+  vig.className = 'vignette';
+  if (f.file.type.startsWith('image/')) { vig.src = URL.createObjectURL(f.file); vig.alt = ''; }
+  else vig.textContent = f.file.type.startsWith('video/') ? 'vidéo' : f.file.type.startsWith('audio/') ? 'audio' : 'fichier';
+
+  const centre = document.createElement('div');
+  centre.innerHTML = `<div class="fichier-nom">${echap(f.file.name)} <span>(${taille(f.file.size)})</span></div>`;
+  const ta = document.createElement('textarea');
+  ta.className = 'fichier-msg'; ta.rows = 1; ta.placeholder = 'Un petit mot à afficher avec ce souvenir (facultatif)';
+  ta.oninput = () => f.msg = ta.value;
+  centre.appendChild(ta);
+  const barre = document.createElement('div'); barre.className = 'barre'; barre.innerHTML = '<i></i>'; barre.hidden = true;
+  const etat = document.createElement('div'); etat.className = 'etat';
+  centre.appendChild(barre); centre.appendChild(etat);
+  f.barre = barre.firstChild; f.etat = etat; f.ta = ta;
+
+  const retirer = document.createElement('button');
+  retirer.type = 'button'; retirer.className = 'retirer'; retirer.textContent = '×'; retirer.title = 'Retirer';
+  retirer.onclick = () => { if (envoiEnCours) return; prog.parFichier.delete(f); fichiers = fichiers.filter(x => x !== f); li.remove(); $('#bloc-fichiers').hidden = fichiers.length === 0; };
+
+  li.append(vig, centre, retirer);
+  return li;
+}
+
+/* ---------- envoi ---------- */
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (envoiEnCours) return;
+  const nom = $('#nom').value.trim();
+  const message = $('#mot-global').value.trim();
+  if (!nom) { afficherEtat('Indiquez votre nom : il accompagnera vos souvenirs.', true); $('#nom').focus(); return; }
+  if (!fichiers.length && !message) { afficherEtat('Ajoutez une photo, une vidéo… ou écrivez simplement un petit mot.', true); return; }
+  if (!sbInvite) { afficherEtat('Le service d\'envoi n\'a pas pu se charger. Vérifiez votre connexion, puis rechargez la page.', true); return; }
+
+  envoiEnCours = true; verrouiller(true); afficherEtat('');
+  const aFaire = fichiers.filter(f => !f.chemin);
+  prog.demarrer(aFaire);
+  let veille = null;
+  try { if (navigator.wakeLock) veille = await navigator.wakeLock.request('screen'); } catch {}
+  try {
+    prog.etape('Préparation de l\'envoi');
+    if (!envoiId) {
+      envoiId = uuid();
+      await reessayer(async () => {
+        const { error } = await sbInvite.from('noce_envois').insert({ id: envoiId, invite_nom: nom, message: message || null, appareil: mobile ? 'mobile' : 'ordinateur', nb_fichiers: fichiers.length });
+        if (error) throw new Error(error.message);
+      });
+    }
+    prog.etape(`Envoi de ${aFaire.length} fichier${aFaire.length > 1 ? 's' : ''}`);
+
+    let index = 0;
+    const travailleur = async () => {
+      while (index < aFaire.length) {
+        const f = aFaire[index++];
+        try { await envoyerFichier(f); }
+        catch (err) { f.etat.textContent = humaniser(err, true); f.etat.className = 'etat err'; f.barre.style.width = '0'; }
+      }
+    };
+    await Promise.all(Array.from({ length: CONFIG.PARALLELE }, travailleur));
+
+    prog.etape('Finalisation');
+    const aJournaliser = fichiers.filter(f => f.chemin && !f.journalise);
+    if (aJournaliser.length) {
+      await reessayer(async () => {
+        const { error } = await sbInvite.from('noce_fichiers').insert(aJournaliser.map(f => ({
+          envoi_id: envoiId, chemin: f.chemin, nom_original: f.file.name, taille: f.file.size,
+          type_mime: f.file.type || null, message: f.msg.trim() || null
+        })));
+        if (error) throw new Error(error.message);
+      });
+      aJournaliser.forEach(f => f.journalise = true);
+    }
+
+    const ok = fichiers.filter(f => f.chemin).length;
+    const rates = fichiers.length - ok;
+    prog.terminer();
+    if (rates) {
+      afficherEtat(`${ok} souvenir${ok > 1 ? 's' : ''} bien arrivé${ok > 1 ? 's' : ''}, ${rates} à renvoyer. Cliquez à nouveau sur Envoyer : seuls ceux qui ont échoué repartiront.`, true);
+    } else {
+      $('#done-texte').textContent = ok === 0 ? `Votre mot est bien arrivé, ${CONFIG.COUPLE_ET} le découvriront bientôt.` : ok === 1 ? (message ? 'Votre souvenir et votre mot sont bien arrivés.' : 'Votre souvenir est bien arrivé.') : `Vos ${ok} souvenirs sont bien arrivés${message ? ', avec votre mot' : ''}.`;
+      montrer('done'); lancerCompteur();
+    }
+  } catch (err) {
+    prog.terminer();
+    afficherEtat(humaniser(err), true);
+  } finally {
+    envoiEnCours = false; verrouiller(false);
+    if (veille) { try { veille.release(); } catch {} }
+  }
+});
+
+/* Enregistre un fichier envoyé dans la base (une seule fois) */
+async function journaliser(f){
+  if (f.journalise || !f.chemin) return;
+  const { error } = await sbInvite.from('noce_fichiers').insert({ envoi_id: envoiId, chemin: f.chemin, nom_original: f.file.name, taille: f.file.size, type_mime: f.file.type || null, message: f.msg.trim() || null });
+  if (!error || /duplicate|unique/i.test(error.message)) f.journalise = true;
+}
+/* Traduit une erreur technique en phrase compréhensible */
+function humaniser(err, court){
+  const m = String(err && err.message || err || '');
+  if (!navigator.onLine || /network|fetch|failed to upload|ProgressEvent|ERR_|timeout|connexion/i.test(m)) return court ? 'Connexion interrompue, reprise automatique dès que le réseau revient' : 'La connexion a été interrompue. Dès que le réseau revient, l\'envoi reprend tout seul ; sinon, cliquez à nouveau sur Envoyer.';
+  if (/exceeded|too large|size|payload/i.test(m)) return court ? 'Fichier trop lourd' : 'Ce fichier est trop lourd pour être envoyé (plus de ' + CONFIG.MAX_FILE_MB + ' Mo).';
+  if (/mime|type|not allowed/i.test(m)) return court ? 'Format non accepté' : 'Ce type de fichier n\'est pas accepté : seules les photos et les vidéos le sont.';
+  return court ? 'Échec de l\'envoi' : 'L\'envoi n\'a pas abouti. Réessayez dans un instant ; si cela persiste, envoyez vos souvenirs directement à ' + CONFIG.COUPLE_ET + '.';
+}
+/* Reprise automatique quand le réseau revient */
+window.addEventListener('online', () => { if (!envoiEnCours && envoiId && fichiers.some(f => !f.chemin)) { afficherEtat('Connexion retrouvée : reprise de l\'envoi…'); setTimeout(() => $('#form').requestSubmit(), 800); } });
+
+async function reessayer(fn, n = 3){
+  for (let i = 0; ; i++) {
+    try { return await fn(); }
+    catch (err) { if (i >= n) throw err; await new Promise(r => setTimeout(r, 1000 * (i + 1))); }
+  }
+}
+
+function nomSur(n){ return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 120); }
+
+/* Envoi par morceaux avec reprise (protocole tus), directement vers Supabase Storage. */
+function envoyerFichier(f){
+  return new Promise((resolve, reject) => {
+    f.barre.parentElement.hidden = false; f.etat.className = 'etat'; f.etat.textContent = 'Envoi...';
+    const chemin = `${envoiId}/${uuid().slice(0, 8)}-${nomSur(f.file.name)}`;
+    const upload = new tus.Upload(f.file, {
+      endpoint: `${CONFIG.SUPABASE_URL}/storage/v1/upload/resumable`,
+      retryDelays: [0, 1000, 3000, 6000, 12000],
+      headers: { authorization: `Bearer ${CONFIG.SUPABASE_ANON_KEY}`, apikey: CONFIG.SUPABASE_ANON_KEY, 'x-upsert': 'false' },
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      metadata: { bucketName: CONFIG.BUCKET_SOUVENIRS, objectName: chemin, contentType: f.file.type || 'application/octet-stream', cacheControl: '3600' },
+      chunkSize: CONFIG.CHUNK,
+      onError: err => reject(err),
+      onProgress: (fait) => {
+        const pct = Math.round(fait / f.file.size * 100);
+        f.barre.style.width = pct + '%'; f.etat.textContent = `Envoi ${pct} %`;
+        prog.maj(f, fait);
+      },
+      onSuccess: () => {
+        f.chemin = chemin;
+        f.barre.style.width = '100%'; f.etat.textContent = 'Envoyé'; f.etat.className = 'etat ok';
+        prog.maj(f, f.file.size);
+        journaliser(f)   // enregistré tout de suite : rien n'est perdu si la page est fermée ensuite
+          .then(() => deposerApercus(sbInvite, f.file, chemin).catch(e => console.warn('aperçus', e)))   // sans aperçu, la projection lit l'original
+          .finally(resolve);
+      }
+    });
+    upload.start();
+  });
+}
+
+/* Barre globale : octets envoyés / total, vitesse lissée, temps restant. */
+const prog = {
+  total: 0, parFichier: new Map(), debut: 0, vitesse: 0, dernierT: 0, dernierOctets: 0,
+  demarrer(liste){
+    this.total = liste.reduce((a, f) => a + f.file.size, 0); this.parFichier.clear();
+    this.debut = Date.now(); this.vitesse = 0; this.dernierT = this.debut; this.dernierOctets = 0;
+    $('#progression').hidden = false; $('#prog-barre').style.width = '0%'; $('#prog-pct').textContent = '0 %';
+    $('#prog-volume').textContent = this.total ? `0 / ${taille(this.total)}` : ''; $('#prog-temps').textContent = '';
+  },
+  etape(txt){ $('#prog-etape').textContent = txt; },
+  maj(f, octets){
+    this.parFichier.set(f, octets);
+    const fait = [...this.parFichier.values()].reduce((a, b) => a + b, 0);
+    const pct = this.total ? Math.min(99, Math.round(fait / this.total * 100)) : 0;
+    $('#prog-barre').style.width = pct + '%'; $('#prog-pct').textContent = pct + ' %';
+    $('#prog-volume').textContent = `${taille(fait)} / ${taille(this.total)}`;
+    const t = Date.now();
+    if (t - this.dernierT > 800) {
+      const v = (fait - this.dernierOctets) / ((t - this.dernierT) / 1000);
+      this.vitesse = this.vitesse ? this.vitesse * 0.7 + v * 0.3 : v;
+      this.dernierT = t; this.dernierOctets = fait;
+      if (this.vitesse > 0) $('#prog-temps').textContent = 'reste ' + duree((this.total - fait) / this.vitesse);
+    }
+  },
+  terminer(){ $('#prog-barre').style.width = '100%'; $('#prog-pct').textContent = '100 %'; $('#prog-temps').textContent = ''; setTimeout(() => { $('#progression').hidden = true; }, 600); }
+};
+function duree(sec){ sec = Math.max(1, Math.round(sec)); return sec < 60 ? `${sec} s` : `${Math.floor(sec/60)} min ${String(sec%60).padStart(2,'0')} s`; }
+
+function verrouiller(b){
+  $('#btn-envoyer').disabled = b; $('#btn-retour').disabled = b; $('#btn-ajouter').disabled = b;
+  $('#nom').disabled = b; $('#mot-global').disabled = b;
+  fichiers.forEach(f => f.ta.disabled = b);
+}
+function afficherEtat(txt, err){ const el = $('#global-etat'); el.textContent = txt; el.className = 'global-etat' + (err ? ' err' : ''); }
+function reinitialiser(){
+  fichiers = []; envoiId = null; $('#liste').innerHTML = ''; $('#bloc-fichiers').hidden = true;
+  $('#nom').value = ''; $('#mot-global').value = ''; afficherEtat('');
+}
+let compteur;
+function lancerCompteur(){
+  let n = CONFIG.RETOUR_ACCUEIL_S; $('#compte').textContent = n;
+  compteur = setInterval(() => { n--; $('#compte').textContent = n; if (n <= 0) { clearInterval(compteur); reinitialiser(); montrer('home'); } }, 1000);
+}
+</script>
+</body>
+</html>

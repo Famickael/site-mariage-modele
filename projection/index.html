@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Notre mariage</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/charte.css?v=202701010000">
+<style>
+  html,body{height:100%;overflow:hidden}
+  body{background:radial-gradient(ellipse at 50% 40%,#fbfaf7,var(--satin) 60%,var(--perle) 100%)}
+  body.plein{cursor:none}
+  #scene{position:absolute;inset:0}
+  .coin{position:absolute;opacity:.9;pointer-events:none}
+  .coin.hg{width:22vmin;top:-1vmin;left:-1vmin}
+  .coin.bd{width:24vmin;bottom:-2vmin;left:0}
+  .coin.hd{width:26vmin;top:1vmin;right:18vmin}
+  .bandeau{position:absolute;left:0;right:0;bottom:1.2vmin;text-align:center;pointer-events:none}
+  .bandeau .monogramme{font-size:4vmin}
+  .bandeau .capitales{font-size:1.2vmin;margin-left:1.5vmin;vertical-align:.6vmin}
+  /* QR code sur une petite carte de papier du faire-part (texture, filet bleu), posée de biais parmi les gravures */
+  #qr-coin{position:absolute;right:3vmin;bottom:3vmin;text-align:center;padding:1.7vmin;transform:rotate(-3deg);
+    box-shadow:0 .6vmin 1.8vmin rgba(27,38,82,.22),0 .1vmin .3vmin rgba(27,38,82,.18)}
+  #qr-coin.cadre::before{inset:.6vmin}
+  #qr-coin .capitales{font-family:"Cormorant Garamond",serif;font-style:italic;text-transform:none;font-size:1.6vmin;letter-spacing:.02em;color:var(--bleu-nuit);margin-top:.5vmin;line-height:1.1;white-space:nowrap}
+  #qr-coin img,#qr-coin canvas{width:10vmin!important;height:10vmin!important;display:block;mix-blend-mode:multiply;opacity:.92}
+
+  #diapos{position:absolute;inset:3vmin 18vmin 9vmin 18vmin;display:flex;align-items:center;justify-content:center}
+  /* Les photos sont « posées sur une table » : la nouvelle arrive de l'avant (grande, floue d'ombre, transparente)
+     et se pose au centre ; les précédentes glissent vers les bords, plus petites, et restent visibles derrière. */
+  .diapo{position:absolute;display:flex;align-items:center;justify-content:center;
+    --s:1.35;opacity:0;transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--rot,0deg)) scale(var(--s));
+    transition:opacity 1.1s ease,transform 1.6s cubic-bezier(.16,.84,.24,1),filter 1.4s ease}
+  .diapo.visible{--s:1;opacity:1}
+  .diapo.dessous{--s:var(--s-dessous,.58);filter:brightness(.9) saturate(.8)}
+  .diapo.sortie{opacity:0;transition:opacity 1.4s ease}
+  .cadre-photo{position:relative;background:#fff;padding:1vmin;box-shadow:0 5vmin 9vmin rgba(27,38,82,.18),0 1vmin 2vmin rgba(27,38,82,.12);transition:box-shadow 1.6s ease}
+  .diapo.visible .cadre-photo{box-shadow:0 1.2vmin 3.2vmin rgba(27,38,82,.28),0 .2vmin .6vmin rgba(27,38,82,.22)}
+  .diapo.dessous .cadre-photo{box-shadow:0 .6vmin 1.6vmin rgba(27,38,82,.25)}
+  .cadre-photo .media{position:relative;line-height:0;background:var(--perle)}
+  .cadre-photo img,.cadre-photo video{display:block;max-width:min(52vw,calc(100vw - 40vmin));max-height:60vh;width:auto;height:auto;object-fit:contain}
+  .cadre-photo img{min-width:28vmin;min-height:22vmin}
+  .legende{position:absolute;right:1.6vmin;bottom:1.6vmin;max-width:min(70%,50vmin);background:rgba(252,251,248,.94);padding:.9vmin 1.4vmin;
+    text-align:right;box-shadow:0 .3vmin 1.2vmin rgba(0,0,0,.2);line-height:1.3;transition:opacity 1s ease}
+  .diapo.dessous .legende{opacity:0}
+  .legende .mot{font-size:2.7vmin;font-style:italic;color:var(--encre);white-space:pre-wrap;margin-bottom:.4vmin;max-height:18vh;overflow:hidden}
+  .legende .qui{font-size:1.6vmin;text-transform:uppercase;letter-spacing:.2em;color:var(--encre-douce)}
+  .legende .qui .nom{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--bleu-nuit);font-size:3.1vmin;margin-left:.8vmin;letter-spacing:0;text-transform:none}
+  .attente{padding:6vmin 8vmin;text-align:center}
+  .attente .monogramme{font-size:14vmin}
+  .attente .capitales{font-size:1.8vmin}
+  .attente .italique{font-size:2.2vmin}
+  .carton{padding:6vmin 7vmin;max-width:70vmin;text-align:center}
+  .carton .texte{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:3.6vmin;white-space:pre-wrap;color:var(--bleu-nuit)}
+  .carton .signature{display:block;margin-top:2vmin;text-transform:uppercase;letter-spacing:.25em;font-size:1.5vmin}
+  #aide{position:absolute;top:1vmin;left:50%;transform:translateX(-50%);font-size:1.3vmin;color:var(--encre-douce);opacity:.7;transition:opacity 1s}
+  body.plein #aide{opacity:0}
+  #pause{position:absolute;top:2vmin;right:18vmin;font-size:1.4vmin;text-transform:uppercase;letter-spacing:.3em;color:var(--bleu);display:none}
+  body.enpause #pause{display:block}
+  #etat-cache{position:absolute;left:1vmin;bottom:.5vmin;font-size:1vmin;color:var(--encre-douce);opacity:.5}
+  #etat-cache.hors{color:var(--erreur);opacity:1}
+  /* papillon : deux demi-ailes (la même image, l'une en miroir) qui battent en 3D ; trajectoire et battements
+     sont confiés au compositeur du navigateur (Web Animations), donc fluides même quand la page charge des photos */
+  .papillon,.pap-ombre{position:absolute;left:0;top:0;pointer-events:none;opacity:0;will-change:transform,opacity;z-index:4}
+  .papillon{--ph:5.6vmin;width:calc(var(--ph) * 1.588);height:var(--ph);margin:calc(var(--ph) / -2) 0 0 calc(var(--ph) * -.794);perspective:30vmin}
+  .papillon .aile{position:absolute;top:0;width:50%;height:100%;will-change:transform}
+  .papillon .aile::before{content:"";position:absolute;inset:0;background:url(../assets/motifs/papillon-demi.png) center/100% 100% no-repeat}
+  .papillon .aile.g{left:0;transform-origin:100% 50%}
+  .papillon .aile.d{right:0;transform-origin:0 50%}
+  .papillon .aile.d::before{transform:scaleX(-1)}
+  .pap-ombre{--ph:5.6vmin;width:calc(var(--ph) * 1.07);height:calc(var(--ph) * .64);margin:calc(var(--ph) * -.32) 0 0 calc(var(--ph) * -.535);border-radius:50%;background:rgba(27,38,82,.5);filter:blur(calc(var(--ph) * .16));z-index:3}
+</style>
+</head>
+<body>
+<section id="scene" hidden>
+  <span id="coins"></span>
+  <div id="diapos"></div>
+  <div class="bandeau"><span class="monogramme" data-monogramme></span><span class="capitales">{{DATE_COURTE}}</span></div>
+  <div id="qr-coin" class="carte-papier cadre"><div id="qr"></div></div>
+  <div id="aide">F plein écran · espace pause · ← → naviguer · V vidéos oui/non · R actualiser · Ne rechargez pas la page pendant la soirée</div>
+  <div id="pause">Pause</div>
+  <div id="etat-cache"></div>
+</section>
+
+<script src="../assets/vendor/supabase.min.js"></script>
+<script src="../assets/vendor/qrcode.min.js"></script>
+<script src="../assets/commun.js?v=202701010000"></script>
+<script>
+Object.assign(CONFIG, { DUREE_PHOTO: 9000, DUREE_MOT: 11000, DUREE_VIDEO_MAX: 45000, RAFRAICHIR: 60000, MAX_TABLE: 16, CACHE_MAX_VIDEO: 100 * 1048576, CACHE_MAX_TOTAL: 1500 * 1048576 });
+let items = [], connus = new Set(), file = [], nouveaux = [];
+let position = -1, timer = null, enPause = false, avecVideos = true, premierChargement = true, courant = null;
+
+$('#coins').outerHTML = motif('motif-a', 'coin hg') + motif('couv-gauche-bas', 'coin bd') + motif('colibri-droit', 'coin hd');
+qrDans($('#qr'), urlSite('../souvenirs/'), 256, 'rgba(0,0,0,0)');   // fond transparent : imprimé sur le décor
+demarrer();
+
+async function demarrer(){
+  $('#scene').hidden = false;
+  await charger();
+  setInterval(charger, CONFIG.RAFRAICHIR);
+  suivant();
+}
+
+/* ---------- données ---------- */
+const cache = new Map(), urls = new Map(), inutilisables = new Set(); let octetsCache = 0;
+async function charger(){
+  let data, error;
+  try { ({ data, error } = await sb.from('noce_envois').select('*, fichiers:noce_fichiers(*)').order('created_at', { ascending: true })); }
+  catch (e) { error = e; }
+  if (error) { console.warn('hors ligne, on continue avec la mémoire', error.message || error); majEtatCache(items, true); return; }
+  const liste = [];
+  const fichiersImg = [];
+  for (const e of data) {
+    if (e.visible === false || e.supprime) continue;
+    const nom = e.invite_nom || 'Un invité';
+    if (e.message) liste.push({ id: 'm-' + e.id, type: 'mot', nom, texte: e.message, date: e.created_at });
+    for (const f of e.fichiers) {
+      if (f.visible === false || f.supprime) continue;
+      const t = f.type_mime || '';
+      if (/heic|heif/i.test(t + f.nom_original)) continue;   // les navigateurs ne savent pas l'afficher
+      if (t.startsWith('image/')) { const it = { id: 'f-' + f.id, type: 'photo', nom, texte: f.message, chemin: f.chemin, taille: f.taille || 0, date: f.created_at }; liste.push(it); fichiersImg.push(it); }
+      else if (t.startsWith('video/')) liste.push({ id: 'f-' + f.id, type: 'video', nom, texte: f.message, chemin: f.chemin, taille: f.taille || 0, date: f.created_at });
+    }
+  }
+  // URLs signées (12 h), demandées une seule fois par média
+  const media = liste.filter(i => i.chemin);
+  const nouveauxMedias = media.filter(i => !urls.has(i.id));
+  if (nouveauxMedias.length) {
+    const { data: signes } = await sb.storage.from(CONFIG.BUCKET_SOUVENIRS).createSignedUrls(nouveauxMedias.map(i => i.chemin), 43200);
+    nouveauxMedias.forEach((i, k) => urls.set(i.id, { url: signes && signes[k] ? signes[k].signedUrl : null }));
+    // version réduite fabriquée au dépôt (apercus/1600/…) ; si elle manque, precharger() se rabat sur l'original
+    const photos = nouveauxMedias.filter(i => i.type === 'photo');
+    if (photos.length) {
+      try {
+        const { data: red } = await sb.storage.from(CONFIG.BUCKET_SOUVENIRS).createSignedUrls(photos.map(i => cheminApercu(i.chemin, APERCUS.GRAND)), 43200);
+        photos.forEach((i, k) => { if (red && red[k] && red[k].signedUrl) urls.get(i.id).urlImg = red[k].signedUrl; });
+      } catch {}
+    }
+  }
+  media.forEach(i => { const u = urls.get(i.id) || {}; i.url = u.url; i.urlImg = u.urlImg; if (inutilisables.has(i.id)) i.inutilisable = true; });
+  // Mise en mémoire en arrière-plan : la projection démarre tout de suite, les médias se téléchargent un par un.
+  liste.forEach(i => { if (cache.has(i.id)) i.local = cache.get(i.id); });
+  precharger(liste);
+  majEtatCache(liste);
+  const arrives = liste.filter(i => !connus.has(i.id));
+  liste.forEach(i => connus.add(i.id));
+  // ne garder en projection que ce qui est en mémoire (ou atteignable en ligne)
+  items = liste;
+  if (premierChargement) { premierChargement = false; file = melanger(items); }
+  else if (!file.length && items.length) file = melanger(items);
+  else if (arrives.length) { arrives.forEach(i => { i.nouveau = true; }); nouveaux.push(...arrives); }
+  // retirer de la file ce qui n'est plus projetable
+  const ids = new Set(items.map(i => i.id));
+  file = file.filter(i => ids.has(i.id)).map(i => items.find(x => x.id === i.id));
+}
+
+let prechargeEnCours = false;
+async function precharger(liste){
+  if (prechargeEnCours) return; prechargeEnCours = true;
+  // photos d'abord (rapides), vidéos ensuite
+  // photos (réduites) d'abord ; vidéos ensuite, seulement les moins lourdes et tant que la mémoire le permet ; les autres se lisent en direct
+  const aFaire = [...liste.filter(i => i.type === 'photo'), ...liste.filter(i => i.type === 'video' && i.taille <= CONFIG.CACHE_MAX_VIDEO)].filter(i => !i.local && i.url && !i.inutilisable);
+  for (const i of aFaire) {
+    if (octetsCache + (i.taille || 0) > CONFIG.CACHE_MAX_TOTAL && i.type === 'video') continue;
+    try {
+      const src = i.type === 'photo' && i.urlImg ? i.urlImg : i.url;
+      let r = await fetch(src); if (!r.ok && i.urlImg) r = await fetch(i.url);
+      if (!r.ok) { if (i.type === 'photo') { i.inutilisable = true; inutilisables.add(i.id); } continue; }
+      const b = await r.blob(); const u = URL.createObjectURL(b);
+      if (i.type === 'photo') {   // on vérifie que l'image se décode avant de la programmer (HEIC, fichier abîmé…)
+        const ok = await new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = u; });
+        if (!ok) { URL.revokeObjectURL(u); i.inutilisable = true; inutilisables.add(i.id); const v = items.find(x => x.id === i.id); if (v) v.inutilisable = true; continue; }
+      }
+      cache.set(i.id, u); octetsCache += b.size;
+      const vivant = items.find(x => x.id === i.id); if (vivant) vivant.local = u; i.local = u;
+    } catch (e) { console.warn('cache', i.chemin, e); }
+    majEtatCache(items);
+  }
+  prechargeEnCours = false; majEtatCache(items);
+}
+function majEtatCache(liste, horsLigne){
+  const n = liste.filter(i => i.local).length, tot = liste.length;
+  const el = $('#etat-cache'); if (!el) return;
+  el.className = (horsLigne || !navigator.onLine) ? 'hors' : '';
+  el.textContent = `${n}/${tot} en mémoire (${(octetsCache/1048576).toFixed(0)} Mo)` + ((horsLigne || !navigator.onLine) ? ' · hors ligne, projection depuis la mémoire' : '');
+}
+window.addEventListener('offline', () => majEtatCache(items, true));
+window.addEventListener('online', () => { majEtatCache(items); charger(); });
+function melanger(a){ const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+/* ---------- lecture ---------- */
+function prochain(){
+  if (!navigator.onLine) { const enMem = file.filter(i => i.local); if (enMem.length && enMem.length < file.length) { file = enMem; position = -1; } }
+  while (nouveaux.length) { const n = nouveaux.shift(); if (avecVideos || n.type !== 'video') { file.splice(position + 1, 0, n); return file[++position]; } }
+  if (!file.length) return null;
+  for (let k = 0; k < file.length; k++) {
+    position = (position + 1) % file.length;
+    if (position === 0) file = melanger(items);
+    const it = file[position];
+    if (it && !it.inutilisable && (avecVideos || it.type !== 'video')) return it;
+  }
+  return null;
+}
+function precedent(){
+  if (!file.length) return null;
+  position = (position - 1 + file.length) % file.length;
+  return file[position];
+}
+
+function suivant(){ clearTimeout(timer); afficher(prochain()); }
+function afficher(it){
+  const cont = $('#diapos');
+  // la table : la photo qui était au centre glisse vers un bord, plus petite ; au-delà de MAX_TABLE, les plus anciennes s'effacent
+  const anciens = [...cont.children].filter(el => !el.classList.contains('sortie'));
+  anciens.forEach((el, i) => {
+    if (!el.classList.contains('dessous')) {
+      el.classList.add('dessous'); el.dataset.dessous = Date.now();
+      const v = el.querySelector('video'); if (v) v.pause();
+      // direction au hasard, plutôt vers les bords, sans mordre sur les illustrations des côtés ni sur le QR code,
+      // et jamais sous un papillon posé (ou en train de se poser)
+      const vw = innerWidth / 100, vh = innerHeight / 100, b = el.getBoundingClientRect(), echelle = 0.42 + Math.random() * 0.1;
+      const ancienDx = parseFloat(el.style.getPropertyValue('--dx')) || 0, ancienDy = parseFloat(el.style.getPropertyValue('--dy')) || 0;   // en vmin
+      const vmin = Math.min(vw, vh), rayon = Math.hypot(b.width, b.height) / 2 * echelle + 3 * vmin;
+      let dx, dy;
+      for (let essai = 0; essai < 25; essai++) {
+        const a = Math.random() * Math.PI * 2, r = 0.65 + Math.random() * 0.35;
+        dx = Math.cos(a) * r * 22; dy = Math.sin(a) * r * 25;
+        if (dx > 10 && dy > 8) dy = -dy;
+        const cx = b.left + b.width / 2 + dx * vw - ancienDx * vmin, cy = b.top + b.height / 2 + dy * vh - ancienDy * vmin;
+        if (!papillonsReserves.some(p => Math.hypot(p.x - cx, p.y - cy) < rayon)) break;
+      }
+      el.style.setProperty('--dx', dx.toFixed(1) + 'vw');
+      el.style.setProperty('--dy', dy.toFixed(1) + 'vh');
+      el.style.setProperty('--rot', ((Math.random() * 24) - 12).toFixed(1) + 'deg');
+      el.style.setProperty('--s-dessous', echelle.toFixed(2));
+    }
+    if (anciens.length - i > CONFIG.MAX_TABLE && !papillonsReserves.some(p => p.el === el)) { el.classList.add('sortie'); setTimeout(() => el.remove(), 1500); }
+  });
+  courant = it;
+  const d = document.createElement('div'); d.className = 'diapo';
+  if (!it) {
+    cont.innerHTML = '';
+    d.innerHTML = `<div class="attente carte-papier cadre"><div class="monogramme">${monogramme()}</div><div class="filet-or"><span>✦</span></div><p class="capitales">Vos photos, vidéos et mots apparaîtront ici</p><p class="italique doux">Scannez le code en bas à droite pour partager les vôtres</p></div>`;
+    cont.appendChild(d); requestAnimationFrame(() => d.classList.add('visible'));
+    timer = setTimeout(suivant, 8000); return;
+  }
+  const nouveau = ''; it.nouveau = false;
+  let duree = CONFIG.DUREE_PHOTO;
+  if (it.type === 'mot') {
+    duree = Math.min(CONFIG.DUREE_MOT + it.texte.length * 40, 25000);
+    d.innerHTML = nouveau + `<div class="carton carte-papier cadre"><div class="texte">${echap(it.texte)}</div><span class="signature">${echap(it.nom)}</span></div>`;
+  } else {
+    const media = it.type === 'photo'
+      ? `<img src="${it.local || it.urlImg || it.url}" alt="" onerror="this.onerror=null;this.src='${it.url}'">`
+      : `<video src="${it.local || it.url}" autoplay muted playsinline></video>`;
+    d.innerHTML = `<div class="cadre-photo"><div class="media">${media}
+        <div class="legende">${it.texte ? `<div class="mot">${echap(it.texte)}</div>` : ''}<div class="qui">par<span class="nom">${echap(it.nom)}</span></div></div>
+      </div></div>`;
+    if (it.type === 'video') {
+      const v = d.querySelector('video');
+      v.addEventListener('ended', () => { if (!enPause) suivant(); });
+      v.addEventListener('error', () => suivant());
+      duree = CONFIG.DUREE_VIDEO_MAX;
+    }
+  }
+  // posée près du centre, légèrement de travers, comme lâchée sur la table
+  d.style.setProperty('--rot', ((Math.random() * 7) - 3.5).toFixed(2) + 'deg');
+  d.style.setProperty('--dx', ((Math.random() * 6) - 3).toFixed(2) + 'vmin');
+  d.style.setProperty('--dy', ((Math.random() * 4) - 2).toFixed(2) + 'vmin');
+  cont.appendChild(d);
+  libererPlace(d).then(() => requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('visible'))));
+  if (!enPause) timer = setTimeout(suivant, duree);
+  if (papAttendSlide) { papAttendSlide = false; setTimeout(visitePapillon, 1800); }   // juste après une nouvelle photo : les papillons ont le temps de se poser
+}
+
+/* ---------- commandes ---------- */
+document.addEventListener('keydown', e => {
+  if ($('#scene').hidden) return;
+  switch (e.key) {
+    case 'f': case 'F': pleinEcran(); break;
+    case ' ': e.preventDefault(); enPause = !enPause; document.body.classList.toggle('enpause', enPause); if (enPause) clearTimeout(timer); else suivant(); break;
+    case 'ArrowRight': suivant(); break;
+    case 'ArrowLeft': clearTimeout(timer); afficher(precedent()); break;
+    case 'v': case 'V': avecVideos = !avecVideos; $('#aide').textContent = avecVideos ? 'Vidéos activées' : 'Vidéos désactivées'; setTimeout(() => $('#aide').textContent = 'F plein écran · espace pause · ← → naviguer · V vidéos oui/non · R recharger', 2000); break;
+    case 'r': case 'R': charger(); break;
+    case 'p': case 'P': visitePapillon(); break;
+  }
+});
+$('#scene').addEventListener('dblclick', pleinEcran);
+function pleinEcran(){
+  if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => {}); }
+  else document.exitFullscreen();
+}
+document.addEventListener('fullscreenchange', () => document.body.classList.toggle('plein', !!document.fullscreenElement));
+/* ---------- Papillons ----------
+   De temps en temps, un, deux ou trois papillons (celui du faire-part) arrivent des bords de l'écran, se posent
+   sur des photos de la table, ouvrent et ferment lentement les ailes, puis repartent. Chaque trajet est tiré au hasard.
+   Une photo posée ne glisse jamais sous un papillon, et une photo qui porte un papillon n'est pas effacée.
+   Touche P : faire venir des papillons tout de suite. */
+const PAPILLON = { ATTENTE_MIN: 6000, ATTENTE_MAX: 20000, MAX: 3, FPS: 60, BATTEMENT_MS: 150 };
+let papMinuterie = null, papAttendSlide = false;
+const papillonsReserves = [];   // points où un papillon est posé ou va se poser : { x, y, el }
+function preparerPapillon(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  planifierPapillon(5000);
+}
+function planifierPapillon(ms){
+  clearTimeout(papMinuterie);
+  // au bout du délai, on attend le prochain changement de photo : les papillons ont alors tout le temps de se poser
+  // en pause, la table ne bouge pas : on peut venir tout de suite
+  papMinuterie = setTimeout(() => { if (enPause) visitePapillon(); else papAttendSlide = true; }, ms != null ? ms : PAPILLON.ATTENTE_MIN + Math.random() * (PAPILLON.ATTENTE_MAX - PAPILLON.ATTENTE_MIN));
+}
+// Avant qu'une nouvelle photo apparaisse au centre : les papillons posés (ou en approche) à sa place s'envolent d'abord.
+async function libererPlace(d){
+  if (!papillonsReserves.length) return;
+  const img = d.querySelector('img');
+  if (img && !img.complete) await Promise.race([img.decode().catch(() => {}), attendre(1500)]);
+  const r = d.getBoundingClientRect(), k = 1.35, v = Math.min(innerWidth, innerHeight) / 100;   // la photo démarre à l'échelle 1,35
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, demiL = r.width / 2 / k + 3 * v, demiH = r.height / 2 / k + 3 * v;
+  const genes = papillonsReserves.filter(p => Math.abs(p.x - cx) < demiL && Math.abs(p.y - cy) < demiH);
+  if (!genes.length) return;
+  genes.forEach(p => p.chasser());
+  if (genes.some(p => p.pose)) await attendre(700);   // le temps de décoller
+}
+// un point visible (non recouvert) d'une photo posée à l'arrière depuis un moment, loin des autres papillons
+function pointDePose(){
+  const toutes = [...$('#diapos').children].filter(el => !el.classList.contains('sortie'));
+  // les plus anciennes vont bientôt s'effacer : on les évite seulement quand la table est presque pleine
+  const cands = toutes.slice(toutes.length >= CONFIG.MAX_TABLE ? 3 : 0).filter(el => el.classList.contains('dessous') && Date.now() - (+el.dataset.dessous || 0) > 2500);
+  const v = Math.min(innerWidth, innerHeight) / 100;
+  for (const el of cands.sort(() => Math.random() - .5)) {
+    const r = el.querySelector('.cadre-photo, .carton'); if (!r) continue;
+    const b = r.getBoundingClientRect();
+    for (let k = 0; k < 16; k++) {
+      const x = b.left + b.width * (.18 + Math.random() * .64), y = b.top + b.height * (.18 + Math.random() * .64);
+      if (x < 4 * v || y < 4 * v || x > innerWidth - 4 * v || y > innerHeight - 4 * v) continue;
+      if (papillonsReserves.some(p => Math.hypot(p.x - x, p.y - y) < 12 * v)) continue;
+      const dessus = document.elementFromPoint(x, y);
+      if (dessus && dessus.closest('.diapo') === el) return { x, y, el };
+    }
+  }
+  return null;
+}
+function pointHorsEcran(saufCote){
+  const v = Math.min(innerWidth, innerHeight) / 100, cotes = ['g', 'd', 'h'].filter(c => c !== saufCote);
+  const c = cotes[Math.floor(Math.random() * cotes.length)];
+  if (c === 'g') return { x: -12 * v, y: innerHeight * (.15 + Math.random() * .6), c };
+  if (c === 'd') return { x: innerWidth + 12 * v, y: innerHeight * (.15 + Math.random() * .6), c };
+  return { x: innerWidth * (.2 + Math.random() * .6), y: -12 * v, c };
+}
+const bez = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
+// trajectoire d'un vol : courbe de Bézier + zigzags de papillon ; arrivee=true : se pose (ralentit, descend vers la table)
+function trajectoire(de, vers, duree, arrivee, capInitial, taille, h0 = 0){
+  const v = Math.min(innerWidth, innerHeight) / 100;
+  const dx = vers.x - de.x, dy = vers.y - de.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const c1 = { x: de.x + dx * .3 + nx * L * (Math.random() - .5) * .7, y: de.y + dy * .3 + ny * L * (Math.random() - .5) * .7 };
+  const c2 = { x: de.x + dx * .72 + nx * L * (Math.random() - .5) * .5, y: de.y + dy * .72 + ny * L * (Math.random() - .5) * .5 };
+  const base = t => ({ x: bez(de.x, c1.x, c2.x, vers.x, t), y: bez(de.y, c1.y, c2.y, vers.y, t) });
+  const n = Math.max(2, Math.round(duree / 1000 * PAPILLON.FPS)), zig = 2 + Math.random() * 2, phase = Math.random() * 6.28;
+  const corps = [], ombre = [];
+  let cap = capInitial;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const u = arrivee ? 1 - Math.pow(1 - t, 2.4) : Math.pow(t, 1.9);            // ralentit à la pose, accélère au décollage
+    const h = arrivee ? Math.pow(1 - u, .8) : h0 + (1 - h0) * Math.pow(u, .7);   // altitude : 1 en vol, 0 posé
+    const p = base(u);
+    const vivacite = Math.min(1, h * 2.5);                                         // zigzags et sautillements seulement en vol
+    const ondule = Math.sin(t * zig * 6.28 + phase) * 2.2 * v * vivacite;
+    const saut = Math.sin(t * duree / PAPILLON.BATTEMENT_MS * 6.28) * .35 * v * taille * vivacite;   // monte un peu à chaque battement
+    const x = p.x + nx * ondule, y = p.y + ny * ondule - saut;
+    const q = base(Math.min(1, u + .02)), r0 = base(Math.max(0, u - .02));
+    const visee = Math.atan2(q.y - r0.y, q.x - r0.x) * 180 / Math.PI + 90;
+    if (cap == null) cap = visee;
+    const ecart = ((visee - cap + 540) % 360) - 180;
+    cap += ecart * (arrivee ? Math.min(1, h * 1.6) : 1) * .25;                    // le cap se fige en se posant
+    const s = 1 + .3 * h, op = arrivee ? Math.min(1, t * 8) : Math.min(1, (1 - t) * 8);
+    corps.push({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${cap.toFixed(1)}deg) scale(${s.toFixed(3)})`, opacity: op });
+    ombre.push({ transform: `translate(${(x + h * 3.2 * v * taille).toFixed(1)}px,${(y + h * 4.5 * v * taille).toFixed(1)}px) rotate(${cap.toFixed(1)}deg) scale(${(1 - .35 * h).toFixed(3)})`, opacity: op * (.32 - .2 * h) });
+  }
+  return { corps, ombre, cap };
+}
+// fait varier la vitesse des battements sans à-coup (même animation, vitesse de lecture qui glisse)
+function vitesseAiles(ailes, de, a, duree){
+  const t0 = performance.now();
+  return new Promise(ok => { const pas = () => { const k = Math.min(1, (performance.now() - t0) / duree); ailes.forEach(an => an.updatePlaybackRate(de + (a - de) * k * k * (3 - 2 * k))); k < 1 ? setTimeout(pas, 50) : ok(); }; pas(); });
+}
+const attendre = ms => new Promise(ok => setTimeout(ok, ms));
+// un papillon : arrive, se pose, repart
+async function volPapillon(pose, taille, battementMs){
+  const scene = $('#scene');
+  const om = document.createElement('div'); om.className = 'pap-ombre';
+  const pap = document.createElement('div'); pap.className = 'papillon'; pap.innerHTML = '<div class="aile g"></div><div class="aile d"></div>';
+  [om, pap].forEach(e => e.style.setProperty('--ph', (5.6 * taille).toFixed(2) + 'vmin'));
+  scene.append(om, pap);
+  let chasse = false, reveil = null;
+  const reserve = { x: pose.x, y: pose.y, el: pose.el, pose: false, chasser: () => { chasse = true; if (reveil) reveil(); } };
+  papillonsReserves.push(reserve);
+  try {
+    const de = pointHorsEcran();
+    const battement = [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(76deg)' }, { transform: 'rotateY(0deg)' }];
+    const opts = { duration: battementMs, iterations: Infinity, easing: 'ease-in-out', iterationStart: Math.random() };
+    const ailes = [pap.querySelector('.g').animate(battement, opts), pap.querySelector('.d').animate(battement.map(k => ({ transform: k.transform.replace('(', '(-') })), opts)];
+    // arrivée (interrompue si une nouvelle photo vient prendre la place)
+    const dureeA = Math.min(4600, 2600 + Math.hypot(pose.x - de.x, pose.y - de.y) * (.9 + Math.random() * .5));
+    const a = trajectoire(de, pose, dureeA, true, null, taille);
+    const anA = pap.animate(a.corps, { duration: dureeA, fill: 'forwards' }), omA = om.animate(a.ombre, { duration: dureeA, fill: 'forwards' });
+    const ralenti = setTimeout(() => { if (!chasse) vitesseAiles(ailes, 1, .07 + Math.random() * .04, 1400); }, dureeA - 1400);
+    await Promise.race([anA.finished, new Promise(ok => { reveil = ok; })]);
+    let depart = pose, cap = a.cap, h0 = 0;
+    if (chasse && anA.playState !== 'finished') {
+      // s'échappe d'où il est, sans se poser
+      clearTimeout(ralenti);
+      const m = new DOMMatrix(getComputedStyle(pap).transform), t = anA.currentTime / dureeA;
+      depart = { x: m.e, y: m.f }; cap = Math.atan2(m.b, m.a) * 180 / Math.PI; h0 = Math.pow(Math.pow(1 - t, 2.4), .8);
+      anA.cancel(); omA.cancel();
+      ailes.forEach(an => an.updatePlaybackRate(1));
+    } else {
+      reserve.pose = true;
+      // posé : ailes qui s'ouvrent et se ferment lentement ; repart si une photo arrive ou si quelque chose le recouvre
+      const fin = performance.now() + 4000 + Math.random() * 4000;
+      while (!chasse && performance.now() < fin) {
+        await Promise.race([attendre(250), new Promise(ok => { reveil = ok; })]);
+        const dessus = document.elementFromPoint(pose.x, pose.y);
+        if (!dessus || dessus.closest('.diapo') !== pose.el || pose.el.classList.contains('sortie')) break;
+      }
+      await vitesseAiles(ailes, ailes[0].playbackRate, 1, chasse ? 200 : 350);
+    }
+    // décollage
+    const reste = papillonsReserves.indexOf(reserve); if (reste >= 0) papillonsReserves.splice(reste, 1);
+    const vers = pointHorsEcran(de.c), dureeD = 3000 + Math.hypot(vers.x - depart.x, vers.y - depart.y) * (1.1 + Math.random() * .5);
+    const d = trajectoire(depart, vers, dureeD, false, cap, taille, h0);
+    const anD = pap.animate(d.corps, { duration: dureeD, fill: 'forwards' }); om.animate(d.ombre, { duration: dureeD, fill: 'forwards' });
+    await anD.finished;
+  } catch (e) { console.warn('papillon', e); }
+  const reste = papillonsReserves.indexOf(reserve); if (reste >= 0) papillonsReserves.splice(reste, 1);
+  pap.remove(); om.remove();
+}
+// une visite : 1 papillon le plus souvent, parfois 2, plus rarement 3, qui arrivent l'un après l'autre
+// une visite : 1 papillon le plus souvent, parfois 2, plus rarement 3, qui arrivent l'un après l'autre.
+// Les visites peuvent se chevaucher (la suivante est programmée dès le départ de celle-ci), avec au plus MAX à l'écran.
+async function visitePapillon(force){
+  if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { planifierPapillon(); return; }
+  const libres = PAPILLON.MAX - document.querySelectorAll('.papillon').length;
+  if (libres <= 0) { planifierPapillon(4000); return; }
+  const tirage = Math.random(), nombre = Math.min(libres, force || (tirage < .55 ? 1 : tirage < .85 ? 2 : 3));
+  const premier = pointDePose();
+  if (!premier) { if (enPause) planifierPapillon(4000); else papAttendSlide = true; return; }   // on retentera après le prochain changement de photo
+  clearTimeout(papMinuterie);
+  planifierPapillon();
+  for (let i = 0; i < nombre; i++) {
+    const pose = i === 0 ? premier : pointDePose();
+    if (!pose) break;
+    volPapillon(pose, .75 + Math.random() * .4, PAPILLON.BATTEMENT_MS * (.85 + Math.random() * .3));
+    if (i < nombre - 1) await attendre(350 + Math.random() * 1100);
+  }
+}
+preparerPapillon();
+</script>
+</body>
+</html>

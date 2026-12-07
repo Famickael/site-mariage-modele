@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Notre mariage</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/charte.css?v=202701010000">
+<style>
+  main{max-width:1200px;margin:0 auto;padding:0 16px 0}
+
+  /* ---- titre ---- */
+  .tete{text-align:center;padding-top:54px}
+  .tete .monogramme{font-size:clamp(3.8rem,13vw,5.4rem)}
+  .tete h1{font-size:clamp(1.9rem,6vw,2.6rem);font-style:italic;margin-top:8px}
+  .tete .rebours{margin-top:10px}
+  .intro{max-width:640px;margin:14px auto 0;text-align:center;color:var(--encre-douce)}
+  .session{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:14px;font-size:.92rem;min-height:34px}
+
+  /* ---- sections ---- */
+  section.groupe{margin-top:54px;position:relative}
+  section.groupe > h2{font-size:2.1rem;text-align:center;font-style:italic;color:var(--or-texte)}
+  section.groupe > p{text-align:center;margin:4px auto 0;max-width:560px;color:var(--encre-douce)}
+  .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:24px}
+  .fonction{padding:24px 20px 18px;display:flex;flex-direction:column;gap:9px;transition:transform .2s,box-shadow .2s;overflow:hidden;min-height:290px;cursor:pointer}
+  .fonction:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(27,38,82,.16)}
+  .fonction .deco{position:absolute;right:-10px;top:-6px;width:46%;max-height:46%;object-fit:contain;object-position:top right;opacity:.95}
+  .fonction .deco.carte-1{transform:scaleX(-1);right:22px;top:6px;width:40%}
+  .visites{position:absolute;left:20px;top:46px;margin:0;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;padding:3px 9px;border-radius:12px;border:1px solid var(--perle-fonce);color:var(--encre-douce);background:rgba(255,255,255,.7);white-space:nowrap}
+  .visites:empty{display:none}
+  .fonction h3{font-size:1.5rem;font-style:italic;margin-top:70px;position:relative}
+  .etat-pub{position:absolute;left:20px;top:18px;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;padding:3px 9px;border-radius:12px;border:1px solid var(--perle-fonce);color:var(--encre-douce);background:rgba(255,255,255,.7)}
+  .etat-pub.ok{border-color:#9bbba6;color:var(--ok)} .etat-pub.non{border-color:#e0b4b8;color:var(--erreur)}
+  .fonction p{margin:0;font-size:.95rem;color:var(--encre-douce);flex:1;position:relative;line-height:1.5}
+  .actions{display:flex;gap:6px;margin-top:8px;flex-wrap:nowrap;position:relative}
+  .actions .btn{flex:1;padding:9px 4px;font-size:.6rem;letter-spacing:.06em;min-width:0}
+  .ouvrir-indice{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--or-texte);margin-left:auto;padding:9px 0}
+
+  /* ---- QR ---- */
+  dialog{border:0;padding:0;background:transparent;max-width:94vw}
+  dialog::backdrop{background:rgba(27,38,82,.5)}
+  .qr-carte{padding:30px 30px 24px;text-align:center;width:min(400px,92vw)}
+  .qr-carte h3{font-size:1.7rem;font-style:italic}
+  .qr-carte #qr{display:flex;justify-content:center;margin:16px 0 8px;padding:12px;background:#fff;border:1px solid var(--perle)}
+  .qr-carte .aide{font-size:.88rem;color:var(--encre-douce);font-style:italic;margin:0 0 14px}
+  .qr-carte .actions{flex-wrap:wrap;justify-content:center}
+  .qr-carte .actions .btn{flex:none;font-size:.66rem;letter-spacing:.12em;padding:9px 14px}
+  canvas#affiche{display:none}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('fp-avant');setTimeout(function(){document.documentElement.classList.remove('fp-avant')},5000)}</script>
+</head>
+<body data-ouverture="clic">
+<main>
+  <header class="tete"
+    <p class="capitales">Notre mariage</p>
+    <div class="monogramme" data-monogramme></div>
+    <h1>{{COUPLE}}</h1>
+    <p class="capitales rebours" id="rebours"></p>
+    <div class="filet-or"><span>✦</span></div>
+  </header>
+
+  <section class="groupe">
+    <h2>Pour les invités</h2>
+    <p class="italique">Trois pages à partager avec vos invités : par message, sur le livret ou en affichette à l'entrée de la salle. Chacune a son lien et son QR code.</p>
+    <div class="grille" id="g-invites"></div>
+  </section>
+
+  <section class="groupe">
+    <h2>Pour les organisateurs</h2>
+    <p class="italique">Les coulisses du mariage, pour {{PRENOM_1}}, {{PRENOM_2}} et ceux qui les aident. Ces liens restent entre nous : ils permettent de tout modifier.</p>
+    <div class="grille" id="g-orga"></div>
+  </section>
+
+  <dialog id="dlg-qr">
+    <div class="qr-carte carte-papier cadre">
+      <h3 id="qr-titre"></h3>
+      <div id="qr"></div>
+      <p class="aide">Scannez-le avec un téléphone pour vérifier.</p>
+      <div class="actions">
+        <button class="btn" id="qr-affiche">Télécharger l'affiche à imprimer</button>
+        <button class="btn clair" id="qr-fermer">Fermer</button>
+      </div>
+    </div>
+  </dialog>
+  <canvas id="affiche"></canvas>
+</main>
+<footer class="pied-bleu" id="pied"></footer>
+
+<script src="assets/vendor/supabase.min.js"></script>
+<script src="assets/vendor/qrcode.min.js"></script>
+<script src="assets/commun.js?v=202701010000"></script>
+<script src="assets/ouverture.js?v=202701010000"></script>
+<script>
+const FONCTIONS = [
+  { groupe: 'invites', deco: 'carte-1', titre: 'Déposer ses souvenirs', chemin: 'souvenirs/', etat: 'depot', accroche: 'Partagez vos souvenirs',
+    texte: 'Avant le grand jour, les invités déposent ici leurs photos, leurs vidéos et un petit mot pour les mariés. Tout ce qui est déposé sera projeté sur grand écran pendant la soirée, pour revivre ensemble ces années de souvenirs.' },
+  { groupe: 'invites', deco: 'carte-7', titre: 'Trouver ma table', etat: 'plan', chemin: 'plan-de-table/ma-place.html', accroche: 'Trouvez votre table',
+    texte: 'À l\'entrée de la salle, chaque invité tape son prénom ou son nom et découvre aussitôt sa table, son emplacement sur le plan et les convives qui l\'entourent. Plus besoin de chercher son nom sur un panneau.' },
+  { groupe: 'invites', deco: 'carte-2', titre: 'Programme', etat: 'programme', chemin: 'programme/', accroche: 'Le programme',
+    texte: 'Le déroulé du week-end heure par heure : la cérémonie, le vin d\'honneur, le dîner, la soirée et le lendemain. Les lieux et horaires sont indiqués, et le moment en cours est mis en avant le jour J.' },
+  { groupe: 'orga', deco: 'carte-5', titre: 'Gérer les souvenirs', chemin: 'souvenirs/admin.html', accroche: 'Souvenirs',
+    texte: 'Tout ce que les invités ont déposé, envoi par envoi. Choisissez ce qui sera projeté, corrigez un mot, téléchargez l\'ensemble en un clic. C\'est aussi ici que vous ouvrez ou fermez le dépôt.' },
+  { groupe: 'orga', deco: 'carte-4', titre: 'Projection', chemin: 'projection/', accroche: 'Projection',
+    texte: 'Le diaporama de la soirée, à lancer sur l\'écran de la salle. Les photos et les mots défilent en boucle, les nouveaux souvenirs y arrivent au fil de l\'eau, et un QR code invite à en déposer d\'autres.' },
+  { groupe: 'orga', deco: 'carte-3', titre: 'Plan de table', chemin: 'plan-de-table/', accroche: 'Plan de table',
+    texte: 'La salle au vrai format, les tables qu\'on assemble, les invités qu\'on glisse à leur place, les nappes et les centres de table. Publiez-le quand il est prêt : « Trouver ma table » s\'en sert aussitôt.' },
+  { groupe: 'orga', deco: 'carte-6', titre: 'Programme détaillé', chemin: 'planning/', accroche: 'Le programme du week-end',
+    texte: 'Le minute par minute du week-end pour les témoins et la famille : qui fait quoi, où et quand. Cochez les moments à montrer aux invités, puis publiez leur programme d\'un geste.' }
+];
+
+const jours = Math.ceil((new Date(CONFIG.DATE_ISO + 'T' + CONFIG.HEURE) - new Date()) / 86400000);
+$('#rebours').textContent = jours > 1 ? `J − ${jours} · ${CONFIG.DATE_LONGUE}` : jours === 1 ? 'C\'est demain !' : jours === 0 ? 'C\'est aujourd\'hui !' : CONFIG.DATE_LONGUE;
+
+let fonctionQR = null;
+for (const f of FONCTIONS) {
+  const url = urlSite(f.chemin);
+  const el = document.createElement('article');
+  el.className = 'fonction carte-papier';
+  el.innerHTML = `${motif(f.deco, 'deco ' + f.deco)}
+    ${f.etat ? `<span class="etat-pub" data-etat="${f.etat}">…</span>` : ''}
+    <h3>${echap(f.titre)}</h3>
+    ${f.etat ? `<span class="visites" data-visites="${f.etat}"></span>` : ''}
+    <p>${echap(f.texte)}</p>
+    ${f.groupe === 'invites' ? `<div class="actions">
+      <button class="btn clair" data-copier>Copier le lien</button>
+      <button class="btn clair" data-qr>QR code</button>
+    </div>` : '<div class="actions"><span class="ouvrir-indice">Ouvrir →</span></div>'}`;
+  el.tabIndex = 0; el.setAttribute('role', 'link'); el.title = 'Ouvrir ' + f.titre;
+  el.onclick = e => { if (e.target.closest('button')) return; window.open(url, '_blank', 'noopener'); };
+  el.onkeydown = e => { if (e.key === 'Enter' && !e.target.closest('button')) window.open(url, '_blank', 'noopener'); };
+  const bc = el.querySelector('[data-copier]'), bq = el.querySelector('[data-qr]');
+  if (bc) bc.onclick = async e => {
+    e.stopPropagation();
+    try { await navigator.clipboard.writeText(url); toast('Lien copié'); } catch { prompt('Copiez ce lien :', url); }
+  };
+  if (bq) bq.onclick = e => {
+    e.stopPropagation();
+    fonctionQR = { ...f, url };
+    $('#qr-titre').textContent = f.titre;
+    qrDans($('#qr'), url, 220); $('#dlg-qr').showModal();
+  };
+  $('#g-' + f.groupe).appendChild(el);
+}
+$('#qr-fermer').onclick = () => $('#dlg-qr').close();
+$('#qr-affiche').onclick = () => fonctionQR && affiche(fonctionQR);
+$('#pied').innerHTML = piedBleu();
+
+/* État de publication des pages invités (pour savoir ce qu'on envoie vraiment) */
+(async () => {
+  if (!sb) return;
+  const poser = (k, ok, txt) => { const el = $(`.etat-pub[data-etat="${k}"]`); if (!el) return; el.textContent = txt; el.classList.add(ok ? 'ok' : 'non'); };
+  const [depot, prog, plans] = await Promise.all([reglage('depot_souvenirs', true), reglage('programme_publie', false), sb.from('noce_plans').select('id').eq('publie', true)]);
+  poser('depot', depot, depot ? 'Dépôt ouvert' : 'Dépôt fermé');
+  poser('programme', prog, prog ? 'Publié' : 'Non publié');
+  const planOk = !!(plans.data && plans.data.length);
+  poser('plan', planOk, planOk ? 'Publié' : 'Non publié');
+  // visiteurs uniques de chaque page invités
+  for (const k of ['depot', 'plan', 'programme']) {
+    const { count } = await sb.from('noce_visites').select('page', { count: 'exact', head: true }).eq('page', k);
+    const el = $(`.visites[data-visites="${k}"]`); if (!el || count == null) continue;
+    el.textContent = count === 0 ? 'Aucune visite' : count === 1 ? '1 visiteur' : `${count.toLocaleString('fr-FR')} visiteurs`;
+  }
+})();
+
+/* ---------- Affiche A5 à imprimer : QR code habillé aux couleurs du faire-part ---------- */
+async function affiche(f){
+  const W = 1748, H = 2480; // A5 à 300 dpi
+  const c = $('#affiche'); c.width = W; c.height = H; const x = c.getContext('2d');
+  try { await document.fonts.load('500 100px "Cormorant Garamond"'); await document.fonts.load('400 40px "EB Garamond"'); } catch {}
+  const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  const [pg, pd, colib, oiseau, bas] = await Promise.all([img('assets/motifs/motif-a.png'), img('assets/motifs/couv-droite-haut.png'), img('assets/motifs/colibri.png'), img('assets/motifs/oiseau-branche.png'), img('assets/motifs/couv-gauche-bas.png')]);
+  // papier satiné
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fdfcfa'); g.addColorStop(.45, '#f4f1ea'); g.addColorStop(.55, '#fbfaf7'); g.addColorStop(1, '#efebe2');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // cadre fin bleu + filet
+  x.strokeStyle = '#26356f'; x.lineWidth = 3; x.strokeRect(60, 60, W - 120, H - 120);
+  x.strokeStyle = 'rgba(38,53,111,.35)'; x.lineWidth = 1.5; x.strokeRect(84, 84, W - 168, H - 168);
+  // panneaux du faire-part à gauche et à droite
+  const dessiner = (im, dx, dy, dw) => { if (!im) return; const dh = dw * im.height / im.width; x.drawImage(im, dx, dy, dw, dh); return dh; };
+  if (pg) dessiner(pg, 110, 110, 330);
+  if (pd) dessiner(pd, W - 110 - 380, 110, 380);
+  if (bas) { x.save(); x.globalAlpha = .9; dessiner(bas, 110, 2000, 240); x.restore(); }
+  // textes
+  x.textAlign = 'center'; x.fillStyle = '#1e1e22';
+  x.font = '500 46px "EB Garamond", Georgia, serif'; espacer(x, 'NOTRE MARIAGE', W / 2, 330, 18);
+  x.font = '400 300px "Cormorant Garamond", Georgia, serif'; x.fillText(CONFIG.INITIALES[0], W / 2 - 170, 600); x.fillText(CONFIG.INITIALES[1], W / 2 + 170, 600);
+  x.fillStyle = '#b8913f'; x.font = '400 120px "Cormorant Garamond", Georgia, serif'; x.fillText('&', W / 2, 560);
+  x.fillStyle = '#1e1e22'; x.font = '500 44px "EB Garamond", Georgia, serif'; espacer(x, CONFIG.DATE_COURTE, W / 2, 680, 14);
+  // filet doré
+  x.strokeStyle = '#d9bf7f'; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 220, 740); x.lineTo(W / 2 - 40, 740); x.moveTo(W / 2 + 40, 740); x.lineTo(W / 2 + 220, 740); x.stroke();
+  x.fillStyle = '#b8913f'; x.font = '40px serif'; x.fillText('✦', W / 2, 754);
+  x.fillStyle = '#1e1e22'; let fs = 150; do { x.font = `italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`; fs -= 6; } while (x.measureText(f.accroche).width > W - 420 && fs > 60); x.fillText(f.accroche, W / 2, 940);
+  // QR sur carte blanche
+  const qc = $('#qr canvas') || $('#qr img'); const taille = 820, qx = (W - taille) / 2, qy = 1040;
+  x.save(); x.shadowColor = 'rgba(27,38,82,.18)'; x.shadowBlur = 40; x.shadowOffsetY = 16; x.fillStyle = '#fff'; x.fillRect(qx - 40, qy - 40, taille + 80, taille + 80); x.restore();
+  x.strokeStyle = 'rgba(38,53,111,.3)'; x.lineWidth = 1.5; x.strokeRect(qx - 24, qy - 24, taille + 48, taille + 48);
+  if (qc) { x.imageSmoothingEnabled = false; x.drawImage(qc, qx, qy, taille, taille); x.imageSmoothingEnabled = true; }
+  if (colib) dessiner(colib, qx + taille + 30, qy + taille / 2 - 90, 170);
+  x.fillStyle = '#1e1e22'; x.font = '500 46px "EB Garamond", Georgia, serif'; espacer(x, 'SCANNEZ-MOI', W / 2, qy + taille + 100, 16);
+  x.fillStyle = '#5c5c63'; x.font = 'italic 400 54px "EB Garamond", Georgia, serif'; x.textAlign = 'center'; x.fillText(f.titre === 'Souvenirs' ? 'Vos photos, vidéos et petits mots de la journée' : f.titre === 'Trouver ma table' ? 'Votre nom, votre table, vos voisins' : 'Avec l\'appareil photo de votre téléphone', W / 2, qy + taille + 170);
+  if (oiseau) dessiner(oiseau, W - 110 - 240, 2000, 240);
+  x.fillStyle = '#1e1e22'; x.font = '500 38px "EB Garamond", Georgia, serif'; espacer(x, `${CONFIG.DATE_LONGUE} · ${CONFIG.LIEU}`.toUpperCase(), W / 2, H - 118, 10);
+  c.toBlob(b => telecharger(b, `affiche-${sansAccent(f.titre).replace(/[^a-z0-9]+/g, '-')}.png`), 'image/png');
+  toast('Affiche A5 téléchargée : à imprimer, puis découper le long du cadre.', 3500);
+}
+function espacer(x, txt, cx, y, esp){
+  const largeurs = [...txt].map(ch => x.measureText(ch).width); const total = largeurs.reduce((a, b) => a + b, 0) + esp * (txt.length - 1);
+  let px = cx - total / 2; x.textAlign = 'left';
+  [...txt].forEach((ch, i) => { x.fillText(ch, px, y); px += largeurs[i] + esp; });
+  x.textAlign = 'center';
+}
+
+</script>
+</body>
+</html>

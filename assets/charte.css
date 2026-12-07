@@ -1,0 +1,370 @@
+/* ============================================================
+   Charte du site : satin blanc, bleu de toile de Jouy, une touche d'or
+   Blanc satiné (avec son reflet), bleu de toile de Jouy, un fil d'or.
+   Toute l'écriture est bleue, comme sur le faire-part.
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+:root{
+  --satin:#f6f4ee;
+  --satin-clair:#fcfbf8;
+  --perle:#e9e5db;
+  --perle-fonce:#d6d0c2;
+  --bleu:#26356f;          /* encre des illustrations */
+  --bleu-nuit:#1b2652;     /* enveloppe */
+  --bleu-doux:#5b6799;
+  --bleu-pale:#9aa3c7;
+  --bleu-voile:#e6e9f3;
+  --or:#b8913f;            /* avec parcimonie */
+  --or-clair:#d9bf7f;
+  --or-texte:#8a6a24;      /* or lisible pour du texte */
+  --encre:#1e1e22;         /* texte courant : noir doux, comme le faire-part */
+  --encre-douce:#5c5c63;   /* texte secondaire */
+  --ok:#3f6b55;
+  --erreur:#9b2f3a;
+  --ombre:0 14px 40px rgba(27,38,82,.12),0 2px 6px rgba(27,38,82,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--satin);
+  color:var(--encre);
+  font-family:"EB Garamond",Georgia,serif;font-size:18px;line-height:1.5;
+  min-height:100vh;position:relative;
+  display:flex;flex-direction:column;
+}
+body > main{flex:1;width:100%}
+/* Le satin : une trame très fine + un reflet diagonal qui respire lentement. */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    repeating-linear-gradient(118deg,rgba(255,255,255,.35) 0 1px,rgba(255,255,255,0) 1px 3px),
+    radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.95),transparent 55%),
+    radial-gradient(ellipse at 92% 100%,rgba(214,208,194,.5),transparent 55%),
+    var(--satin);
+}
+body::after{
+  content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 58%);
+  animation:reflet 14s ease-in-out infinite alternate;
+}
+@keyframes reflet{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+
+h1,h2,h3,.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;color:var(--encre);margin:0;line-height:1.1}
+.capitales{text-transform:uppercase;letter-spacing:.3em;font-size:.76rem;font-weight:500;color:var(--encre)}
+.italique{font-style:italic}
+.doux{color:var(--encre-douce)}
+.centre{text-align:center}
+a{color:var(--bleu)}
+
+/* Monogramme (initiales des mariés) */
+.monogramme{font-family:"Cormorant Garamond",serif;font-weight:400;color:var(--encre);letter-spacing:.04em;line-height:1;white-space:nowrap}
+.monogramme .et{font-size:.42em;vertical-align:.32em;margin:0 .22em;color:var(--or)}
+
+/* Filet doré */
+.filet-or{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--or);margin:18px auto}
+.filet-or::before,.filet-or::after{content:"";height:1px;width:min(90px,22vw);background:linear-gradient(90deg,transparent,var(--or-clair))}
+.filet-or::after{transform:scaleX(-1)}
+.filet-or span{font-size:.7rem;letter-spacing:.3em}
+
+/* Boutons */
+.btn{font:inherit;font-family:"EB Garamond",serif;text-transform:uppercase;letter-spacing:.18em;font-size:.76rem;font-weight:500;
+  cursor:pointer;border:1px solid var(--bleu-nuit);background:var(--bleu-nuit);color:#fff;padding:11px 22px;border-radius:2px;
+  transition:background .15s,color .15s,border-color .15s,box-shadow .15s;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--bleu);box-shadow:0 0 0 3px rgba(184,145,63,.2)}
+.btn.clair{background:rgba(255,255,255,.6);color:var(--bleu-nuit);border-color:var(--bleu-pale)}
+.btn.clair:hover{background:var(--bleu-voile);border-color:var(--bleu)}
+.btn.or{background:var(--or);border-color:var(--or)}
+.btn.petit{padding:7px 12px;font-size:.66rem;letter-spacing:.14em}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+
+/* Champs */
+label.champ{display:block;text-transform:uppercase;letter-spacing:.18em;font-size:.66rem;font-weight:500;color:var(--encre-douce);margin:16px 0 4px}
+input[type=text],input[type=email],input[type=password],input[type=search],input[type=number],input[type=time],input[type=date],textarea,select{
+  width:100%;font:inherit;font-size:1rem;color:var(--encre);background:rgba(255,255,255,.75);
+  border:0;border-bottom:1px solid var(--bleu-pale);padding:8px 6px;border-radius:0}
+input:focus,textarea:focus,select:focus{outline:none;border-bottom-color:var(--bleu);background:#fff}
+textarea{resize:vertical}
+::placeholder{color:var(--bleu-doux)}
+
+/* Carte « papier satiné » */
+.carte-papier{position:relative;border:1px solid rgba(154,163,199,.35);box-shadow:var(--ombre);
+  background:
+    linear-gradient(125deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.9) 48%,rgba(255,255,255,0) 66%),
+    repeating-linear-gradient(118deg,rgba(255,255,255,.4) 0 1px,rgba(255,255,255,0) 1px 3px),
+    linear-gradient(160deg,#fdfcfa,#f3f0e8)}
+.carte-papier.cadre::before{content:"";position:absolute;inset:8px;border:1px solid rgba(38,53,111,.22);pointer-events:none}
+
+
+/* Motifs du faire-part (PNG détourés, encre bleue sur fond transparent) */
+.motif{display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.motif.blanc{filter:brightness(0) invert(1)}   /* encre blanche sur fond bleu */
+/* Colonnes latérales fixes (grands écrans) : les deux panneaux du faire-part ouvert */
+.cote{position:fixed;top:0;bottom:0;width:min(19vw,340px);z-index:0;pointer-events:none;display:none;overflow:hidden}
+.cote img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.cote.gauche{left:0;object-position:left top}
+.cote.droite{right:0}
+.cote.droite img{object-position:right top}
+@media (min-width:980px){.cote{display:block}}
+.entete-site .orn.c{width:min(130px,24vw);left:-14px;bottom:-16px;opacity:.95}
+@media (max-width:520px){.entete-site .orn.c{display:none}}
+body > main,body > footer,body > header{position:relative;z-index:1}
+
+/* En-tête commun des pages invités */
+.entete-site{text-align:center;position:relative;padding:44px 60px 40px;overflow:hidden}
+@media (max-width:600px){.entete-site{padding:40px 22px 34px}}
+.entete-site .monogramme{font-size:clamp(3.4rem,15vw,4.8rem);margin:6px 0 2px}
+.entete-site h1{font-style:italic;font-size:clamp(1.9rem,7vw,2.5rem)}
+.entete-site .sous{margin:8px 0 0;color:var(--encre-douce)}
+.entete-site .orn{position:absolute;pointer-events:none}
+.entete-site .orn.a{width:min(120px,22vw);left:-16px;top:-12px;opacity:.92}
+.entete-site .orn.b{width:min(150px,26vw);right:-40px;bottom:-40px;opacity:.9}
+@media (max-width:520px){.entete-site .orn.b{right:-34px;bottom:-44px;opacity:.8}}
+.entete-site > *:not(.orn):not(.ruban-coin){position:relative}
+
+/* Bandeau des pages organisateurs : titre à gauche, publication toujours à droite */
+.bandeau-orga{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:0 16px;height:58px;background:var(--bleu-nuit);color:#fff;box-shadow:0 2px 12px rgba(27,38,82,.25)}
+.bandeau-orga .retour{text-decoration:none}
+.bandeau-orga .monogramme{color:#fff;font-size:1.6rem}
+.bandeau-orga .monogramme .et{color:var(--or-clair)}
+.bandeau-orga .titre-bandeau{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.3rem;white-space:nowrap}
+.bandeau-orga .actions-bandeau{display:flex;gap:6px;align-items:center}
+.bandeau-orga .actions-bandeau .btn.clair{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.bandeau-orga .actions-bandeau .btn.clair:hover{background:rgba(255,255,255,.12)}
+.bandeau-orga .espace{flex:1}
+.bandeau-orga .publier,.bandeau-orga .pub-etat{display:flex;align-items:center;gap:10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.85);cursor:pointer;white-space:nowrap}
+.bandeau-orga .pub-etat{cursor:default}
+.bandeau-orga .pub-etat b{font-weight:500;color:#fff;text-transform:none;letter-spacing:0;font-size:.95rem}
+.bandeau-orga .publier input{display:none}
+.bandeau-orga .publier .interrupteur{width:40px;height:22px;border-radius:12px;background:rgba(255,255,255,.3);position:relative;transition:.2s;flex:none}
+.bandeau-orga .publier .interrupteur::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+.bandeau-orga .publier input:checked + .interrupteur{background:var(--or)}
+.bandeau-orga .publier input:checked + .interrupteur::after{left:20px}
+.bandeau-orga .publier .etat{color:#fff;font-weight:500}
+@media (max-width:720px){ .bandeau-orga .titre-bandeau,.bandeau-orga .lib{display:none} .bandeau-orga{gap:8px;padding:0 10px} .bandeau-orga .actions-bandeau{min-width:0;flex-wrap:wrap} }
+@media (max-width:480px){ .bandeau-orga .publier .etat,.bandeau-orga .pub-etat .lib{display:none} }
+
+/* ---- Ouverture du faire-part (assets/ouverture.js) ---- */
+/* Séquence pilotée par classes : .approche → .tire → .denoue → .glisse → .ouvert → .sortie → .fin
+   On n'anime que transform et opacity, avec des courbes douces sans rupture de vitesse.
+   Le ruban et le nœud sont dans un calque à part (.fp.liens), posé exactement sur le faire-part et animé
+   par la même caméra : aucun volet ne peut jamais passer devant eux. */
+body.fp-en-cours{overflow:hidden}
+/* Avant l'ouverture, la page est là mais transparente : ses calques sont peints d'avance, le fondu ne coûte rien. */
+body.fp-en-cours:not(.fp-ouvre) > :not(#ouverture){opacity:0;pointer-events:none}
+body.fp-en-cours main > *,body.fp-en-cours > footer{will-change:opacity}
+/* Fondu long de la page, bloc par bloc, qui se posent doucement */
+body.fp-ouvre main > *,body.fp-ouvre > footer{animation:fp-page 2.8s cubic-bezier(.4,0,.4,1) both}
+body.fp-ouvre main > .tete,body.fp-ouvre main > .groupe{animation:fp-page 2.8s cubic-bezier(.4,0,.4,1) both,fp-bloc 2.4s cubic-bezier(.3,0,.2,1) both;will-change:opacity,transform}
+body.fp-ouvre main > .groupe{animation-delay:.2s,.2s}
+body.fp-ouvre main > .groupe + .groupe{animation-delay:.4s,.4s}
+/* « Passer » avant l'ouverture : tout se pose plus vite, toujours en fondu */
+body.fp-ouvre.fp-vite main > *,body.fp-ouvre.fp-vite > footer,body.fp-ouvre.fp-vite main > .groupe,body.fp-ouvre.fp-vite main > .tete{animation-duration:.9s,.9s;animation-delay:0s,0s}
+@keyframes fp-page{0%{opacity:0}100%{opacity:1}}
+@keyframes fp-bloc{0%{transform:translateY(16px)}100%{transform:translateY(0)}}
+/* Page masquée dès le premier affichage (classe posée dans le <head>), jusqu'à ce que le faire-part la couvre */
+html.fp-avant body > *{opacity:0}
+#ouverture{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:transparent;overflow:hidden;
+  --fpw:min(520px,84vw);--fph:min(calc(var(--fpw) * 1.344),78vh)}   /* dimensions du faire-part (= .fp) */
+/* Voile (couleur du satin) : plein jusqu'à l'ouverture (::before), puis quatre bandes autour du faire-part dont les
+   bords suivent exactement la caméra (même durée, même courbe), et qui s'effacent lentement. */
+#ouverture::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--satin)}
+#ouverture.ouvre::before{display:none}
+#ouverture .voile{position:absolute;z-index:-1;background:var(--satin);will-change:transform,opacity;visibility:hidden}
+#ouverture.ouvre .voile{visibility:visible;animation:fp-voile 4s cubic-bezier(.45,0,.35,1) forwards,fp-voile-op 4s linear forwards}
+#ouverture .voile.vg,#ouverture .voile.vd{top:0;bottom:0;width:100vw}
+#ouverture .voile.vh,#ouverture .voile.vb{left:0;right:0;height:100vh}
+#ouverture .voile.vg{right:calc(50% + var(--fpw) / 2);--dx:-1;--dy:0;--ty:0}
+#ouverture .voile.vd{left:calc(50% + var(--fpw) / 2);--dx:1;--dy:0;--ty:0}
+#ouverture .voile.vh{bottom:calc(50% + var(--fph) / 2);--dx:0;--dy:-1;--ty:-.04}
+#ouverture .voile.vb{top:calc(50% + var(--fph) / 2);--dx:0;--dy:1;--ty:-.04}
+@keyframes fp-voile{from{transform:translate(0,0)}to{transform:translate(calc(var(--dx) * var(--fpw) * .3),calc(var(--dy) * var(--fph) * .3 + var(--ty) * var(--fph)))}}
+@keyframes fp-voile-op{0%,30%{opacity:1;animation-timing-function:cubic-bezier(.4,0,.6,1)}92%,100%{opacity:0}}
+/* Voile satiné (trame + reflets) par-dessus : il se retire lentement */
+#ouverture::after{content:"";position:absolute;inset:0;z-index:-1;will-change:opacity;transition:opacity 2.8s cubic-bezier(.4,0,.6,1) .2s;background:
+  repeating-linear-gradient(118deg,rgba(255,255,255,.35) 0 1px,rgba(255,255,255,0) 1px 3px),
+  radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.95),transparent 55%),
+  radial-gradient(ellipse at 92% 100%,rgba(214,208,194,.5),transparent 55%)}
+#ouverture.ouvre::after{opacity:0}
+#ouverture.fin{animation:fp-fondu 1.4s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes fp-fondu{to{opacity:0;visibility:hidden}}
+#ouverture .indice{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--encre-douce);opacity:0;transition:opacity 1.4s cubic-bezier(.4,0,.6,1);pointer-events:none;white-space:nowrap}
+#ouverture.attente .indice{opacity:1;pointer-events:auto;cursor:pointer;animation:fp-indice 3s cubic-bezier(.45,0,.55,1) 1.4s infinite}
+@keyframes fp-indice{50%{opacity:.4}}
+#ouverture.attente .fp{cursor:pointer}
+#ouverture .passer{position:absolute;right:18px;bottom:16px;font:inherit;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;background:none;border:0;color:var(--encre-douce);cursor:pointer;transition:opacity 1s ease}
+#ouverture.sortie .passer{opacity:0;pointer-events:none}
+
+/* Le faire-part (la « caméra » agit sur son transform). .fp.liens = calque du ruban, superposé au faire-part :
+   en position absolue dans le conteneur flex, il est centré exactement au même endroit. */
+.fp{position:relative;width:min(520px,84vw);aspect-ratio:1500/2016;max-height:78vh;transform-style:preserve-3d;
+  transform:translateY(2%) scale(.82) rotateX(6deg) rotateY(-4deg);will-change:transform}
+.fp.liens{pointer-events:none}
+/* La scène superpose le faire-part et le calque du ruban dans la même case de grille : mêmes dimensions,
+   même position, dans tous les navigateurs. La perspective est portée par elle (centrée sur le faire-part). */
+#ouverture .scene{display:grid;place-items:center;perspective:1900px}
+#ouverture .scene > .fp{grid-area:1 / 1}
+.fp.liens::before{content:none}
+/* Ombre au sol, large et douce (dégradés statiques : on n'anime que transform et opacity) */
+.fp::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-11%;height:22%;border-radius:50%;will-change:transform,opacity;
+  transform:translateY(30px) translateZ(-2px) scale(1.08);opacity:.6;background:
+  radial-gradient(ellipse at 50% 50%,rgba(27,38,82,.38),rgba(27,38,82,.16) 30%,rgba(27,38,82,0) 52%),
+  radial-gradient(ellipse at 50% 50%,rgba(27,38,82,.25),rgba(27,38,82,.08) 45%,rgba(27,38,82,0) 70%)}
+/* Halo de contact autour du papier (frère de .fp, hors du contexte 3D) */
+#ouverture .halo{position:absolute;z-index:-1;left:50%;top:50%;width:calc(var(--fpw) * 1.18);height:calc(var(--fph) * 1.16);
+  margin:calc(var(--fph) * -.565) 0 0 calc(var(--fpw) * -.59);border-radius:50%;will-change:transform,opacity;
+  transform:translateY(2%) scale(.84);opacity:0;background:radial-gradient(ellipse at 50% 54%,rgba(27,38,82,.17),rgba(27,38,82,.08) 44%,rgba(27,38,82,0) 68%)}
+#ouverture.approche .halo{animation:fp-halo-approche 2.2s cubic-bezier(.25,.1,.2,1) forwards}
+@keyframes fp-halo-approche{0%{transform:translateY(2%) scale(.84);opacity:0}100%{transform:translateY(.5%) scale(1);opacity:1}}
+#ouverture.ouvre .halo{animation:fp-halo-ouvre 1.8s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes fp-halo-ouvre{0%{transform:translateY(.5%) scale(1);opacity:1}100%{transform:translateY(.5%) scale(1.06);opacity:0;visibility:hidden}}
+/* Plan 1 — approche : le faire-part apparaît en fondu, grandit et se redresse */
+.fp.approche{animation:fp-approche 2.2s cubic-bezier(.25,.1,.2,1) both}
+@keyframes fp-approche{0%{transform:translateY(2%) scale(.82) rotateX(6deg) rotateY(-4deg)}100%{transform:translateY(0) scale(1) rotateX(0) rotateY(0)}}
+/* Apparition : un rideau de satin posé devant le faire-part s'efface (un fondu sur le faire-part lui-même, élément 3D,
+   forcerait un rendu bien plus coûteux pendant toute la séquence) */
+#ouverture .rideau{position:absolute;inset:0;pointer-events:none;will-change:opacity;animation:fp-rideau 1.8s cubic-bezier(.4,0,.6,1) .05s forwards;background:
+  repeating-linear-gradient(118deg,rgba(255,255,255,.35) 0 1px,rgba(255,255,255,0) 1px 3px),
+  radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.95),transparent 55%),
+  radial-gradient(ellipse at 92% 100%,rgba(214,208,194,.5),transparent 55%),var(--satin)}
+@keyframes fp-rideau{to{opacity:0;visibility:hidden}}
+.fp.approche::before{animation:fp-ombre-approche 2.2s cubic-bezier(.25,.1,.2,1) forwards}
+@keyframes fp-ombre-approche{0%{transform:translateY(30px) translateZ(-2px) scale(1.08);opacity:.6}100%{transform:translateY(14px) translateZ(-2px) scale(1);opacity:1}}
+/* Plans 3 et 4 — une seule course de caméra, continue (pas d'arrêt ni de reprise) */
+.fp.ouvert{animation:fp-camera 4s cubic-bezier(.45,0,.35,1) forwards}
+@keyframes fp-camera{from{transform:translateY(0) scale(1)}to{transform:translateY(-4%) scale(1.6)}}
+.fp.ouvert::before{animation:fp-ombre-ouvre 2s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes fp-ombre-ouvre{0%{transform:translateY(14px) translateZ(-2px) scale(1);opacity:1}100%{transform:translateY(14px) translateZ(-2px) scale(.9);opacity:0}}
+
+/* Volets : la rotation (.pli) et l'éloignement vers le bord (.volet) sont deux mouvements séparés, chacun sur une
+   seule courbe douce : la rotation ne s'arrête jamais en route, l'éloignement démarre en douceur pendant qu'elle se
+   poursuit, et les faces s'effacent lentement sur la seconde moitié. */
+.fp .volet{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;will-change:transform}
+.fp .volet.g{left:0} .fp .volet.d{right:0}
+.fp .pli{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.fp .volet.g .pli{transform-origin:left center} .fp .volet.d .pli{transform-origin:right center}
+.fp .face{will-change:transform,opacity;contain:paint}
+.fp.ouvert .volet.g .pli{animation:fp-pli-g 4s cubic-bezier(.5,0,.3,1) forwards}
+.fp.ouvert .volet.d .pli{animation:fp-pli-d 4s cubic-bezier(.5,0,.3,1) .15s both}
+@keyframes fp-pli-g{from{transform:rotateY(0)}to{transform:rotateY(-215deg)}}
+@keyframes fp-pli-d{from{transform:rotateY(0)}to{transform:rotateY(215deg)}}
+.fp.ouvert .volet.g{animation:fp-sort-g 2.6s cubic-bezier(.5,0,.75,1) 1.4s both}
+.fp.ouvert .volet.d{animation:fp-sort-d 2.6s cubic-bezier(.5,0,.75,1) 1.55s both}
+@keyframes fp-sort-g{from{transform:translateX(0)}to{transform:translateX(-30vw)}}
+@keyframes fp-sort-d{from{transform:translateX(0)}to{transform:translateX(30vw)}}
+.fp.ouvert .volet.g .face{animation:fp-face-fade 4s forwards}
+.fp.ouvert .volet.d .face{animation:fp-face-fade 4s .15s forwards}
+@keyframes fp-face-fade{0%,40%{opacity:1;animation-timing-function:cubic-bezier(.4,0,.6,1)}100%{opacity:0}}
+/* Les deux rectos sont rigoureusement identiques (même papier, même reflet, même liseré), les deux dos aussi. */
+.fp .face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:linear-gradient(180deg,#fdfcfa,#f6f3ed);box-shadow:inset 0 0 0 1px rgba(27,38,82,.12)}
+.fp .face.recto::before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 48%,rgba(255,255,255,0) 66%);pointer-events:none}
+.fp .face.dos{transform:rotateY(180deg);background:linear-gradient(180deg,#f3efe6,#ece7dc)}
+/* ombre interne qui court sur les faces pendant la rotation (invisible au repos, symétrique) */
+.fp .face::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;will-change:opacity,transform}
+.fp .volet.g .face::after{background:linear-gradient(90deg,rgba(27,38,82,.5),rgba(27,38,82,0) 70%)}
+.fp .volet.d .face::after{background:linear-gradient(270deg,rgba(27,38,82,.5),rgba(27,38,82,0) 70%)}
+.fp.ouvert .volet.g .face::after{animation:fp-ombre-int 2.8s cubic-bezier(.4,0,.6,1) forwards}
+.fp.ouvert .volet.d .face::after{animation:fp-ombre-int 2.8s cubic-bezier(.4,0,.6,1) .15s forwards}
+@keyframes fp-ombre-int{0%{opacity:0}45%{opacity:.6}100%{opacity:0}}
+.fp .m{position:absolute;display:block;pointer-events:none}
+.fp .m img{width:100%;height:auto;display:block}
+.fp .g .m1{width:70%;left:0;top:0} .fp .g .m2{width:70%;left:0;bottom:0}
+.fp .d .m1{width:70%;right:0;top:0} .fp .d .m2{width:70%;right:0;bottom:0}
+.fp .cartouche{position:absolute;left:54%;top:36%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+.fp .cartouche .capitales{font-size:.6rem;letter-spacing:.3em}
+.fp .cartouche .monogramme{font-size:clamp(2rem,7vw,3rem);margin:4px 0}
+.fp .cartouche .date{font-size:.62rem;letter-spacing:.28em}
+
+/* Ruban gros-grain : de la largeur du faire-part ; à chaque extrémité une tranche .bord repliée vers l'arrière,
+   et une ombre douce sur le papier (::before) */
+.ruban{position:absolute;left:-1px;right:-1px;top:46.5%;height:9%;transform:translateZ(6px);transform-style:preserve-3d;
+  background:repeating-linear-gradient(90deg,#1b2652 0 2px,#243271 2px 3px)}
+.ruban::before{content:"";position:absolute;left:0;right:0;top:-16%;bottom:-52%;pointer-events:none;z-index:-1;background:
+  linear-gradient(180deg,rgba(27,38,82,0) 0%,rgba(27,38,82,.12) 9%,rgba(27,38,82,0) 9.6%,rgba(27,38,82,0) 68.5%,rgba(27,38,82,.34) 69%,rgba(27,38,82,.14) 82%,rgba(27,38,82,0) 100%)}
+.ruban::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0) 3px),linear-gradient(270deg,rgba(0,0,0,.45),rgba(0,0,0,0) 3px),
+  linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 35%,rgba(0,0,0,0) 70%,rgba(0,0,0,.22))}
+.ruban .bord{position:absolute;top:0;bottom:0;width:5%;background:linear-gradient(180deg,#0f1736,#141d4a 40%,#0c1330)}
+.ruban .bord.g{right:100%;transform-origin:100% 50%;transform:rotateY(-80deg)}
+.ruban .bord.d{left:100%;transform-origin:0% 50%;transform:rotateY(80deg)}
+/* Nœud dans le même gros-grain, à l'épaisseur du ruban (86 unités du SVG = hauteur du ruban). L'axe du ruban
+   passe par y 119 ; le ventre (x 198-272, y 79-159) recouvre les racines des boucles et le haut des pans. */
+.noeud{position:absolute;left:16.39%;top:38.5%;width:66.23%;aspect-ratio:470/345;transform:translateZ(8px)}
+/* Chaque partie du nœud est un calque à part : ses mouvements sont composés sans être redessinés */
+.noeud .part{position:absolute;inset:0;will-change:transform}
+.noeud .part svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.noeud .resp,.noeud .osc{will-change:transform}
+.ruban,.noeud{will-change:transform,opacity}
+.noeud .boucle,.noeud .resp,.noeud .centre{transform-origin:52.13% 34.49%}   /* racine des boucles (x 235, y 119) */
+.noeud .pan.a,.noeud .pan.a .osc{transform-origin:51.91% 35.94%}   /* haut des pans, sous le ventre */
+.noeud .pan.b,.noeud .pan.b .osc{transform-origin:52.55% 35.94%}
+/* Au repos, le nœud respire (groupes intérieurs : jamais interrompus par le dénouage, donc aucun saut) */
+.noeud .resp{animation:fp-souffle 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
+.noeud .boucle.b .resp{animation-delay:-1.6s}
+@keyframes fp-souffle{from{transform:scale(1) rotate(0)}to{transform:scale(1.06) rotate(2.5deg)}}
+.noeud .osc{animation:fp-balance 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
+.noeud .pan.a .osc{animation-delay:-1s}
+.noeud .pan.b .osc{animation-delay:-2.2s}
+@keyframes fp-balance{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+/* Plan 2.1 — .tire : on tire le pan gauche, la boucle droite se resserre */
+.fp.tire .pan.a{animation:fp-pan-tire .9s cubic-bezier(.45,0,.3,1) forwards}
+@keyframes fp-pan-tire{from{transform:none}to{transform:translateY(5px) rotate(5deg) scaleY(1.14)}}
+.fp.tire .boucle.b{animation:fp-b-tire .9s cubic-bezier(.45,0,.3,1) forwards}
+@keyframes fp-b-tire{from{transform:none}to{transform:scale(.86,.94) rotate(5deg)}}
+.fp.tire .boucle.a{animation:fp-a-tire .9s cubic-bezier(.45,0,.3,1) forwards}
+@keyframes fp-a-tire{from{transform:none}to{transform:scale(1.03) rotate(-3deg)}}
+/* Plan 2.2 — .denoue : le nœud se desserre, les boucles se relâchent et retombent (elles ne disparaissent pas),
+   les pans se balancent */
+.fp.denoue .boucle.b{animation:fp-b-lache 1.7s cubic-bezier(.45,0,.3,1) forwards}
+@keyframes fp-b-lache{from{transform:scale(.86,.94) rotate(5deg)}to{transform:scale(.74,.88) rotate(62deg)}}
+.fp.denoue .boucle.a{animation:fp-a-lache 1.7s cubic-bezier(.45,0,.3,1) .25s both}
+@keyframes fp-a-lache{from{transform:scale(1.03) rotate(-3deg)}to{transform:scale(.8,.9) rotate(-56deg)}}
+.fp.denoue .centre{animation:fp-centre 1.7s cubic-bezier(.45,0,.3,1) forwards}
+@keyframes fp-centre{from{transform:none}to{transform:scale(1.05,.93)}}
+.fp.denoue .pan.a{animation:fp-pan-a 2.4s cubic-bezier(.37,0,.63,1) forwards}
+@keyframes fp-pan-a{0%{transform:translateY(5px) rotate(5deg) scaleY(1.14)}40%{transform:translateY(5px) rotate(10deg) scaleY(1.2)}70%{transform:translateY(5px) rotate(2deg) scaleY(1.2)}100%{transform:translateY(5px) rotate(6deg) scaleY(1.2)}}
+.fp.denoue .pan.b{animation:fp-pan-b 2.4s cubic-bezier(.37,0,.63,1) .15s both}
+@keyframes fp-pan-b{0%{transform:none}40%{transform:rotate(-9deg) scaleY(1.06)}70%{transform:rotate(-2deg) scaleY(1.06)}100%{transform:rotate(-6deg) scaleY(1.06)}}
+/* Plan 2.3 — .glisse : le ruban et son nœud glissent et tombent ensemble, en s'effaçant lentement */
+.fp.glisse .ruban{animation:fp-ruban-chute 2.8s cubic-bezier(.5,0,.8,.55) forwards,fp-chute-op 2.8s forwards}
+@keyframes fp-ruban-chute{from{transform:translateZ(6px) translateY(0)}to{transform:translateZ(6px) translateY(60vh)}}
+.fp.glisse .noeud{animation:fp-noeud-chute 2.8s cubic-bezier(.5,0,.8,.55) forwards,fp-chute-op 2.8s forwards}
+@keyframes fp-noeud-chute{from{transform:translateZ(8px) translateY(0) rotate(0)}to{transform:translateZ(8px) translateY(60vh) rotate(5deg)}}
+@keyframes fp-chute-op{0%,12%{opacity:1;animation-timing-function:cubic-bezier(.4,0,.6,1)}78%,100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){#ouverture{display:none}body.fp-en-cours{overflow:auto}body.fp-en-cours > :not(#ouverture){visibility:visible;opacity:1;transform:none;animation:none;pointer-events:auto}}
+
+/* Ruban et nœud bleus sur le coin haut-droit des cartes d'en-tête (pages invités) */
+
+/* Ruban et nœud bleus sur le coin haut-droit des cartes d'en-tête (pages invités) */
+.entete-site .ruban-coin{position:absolute;top:0;right:0;width:210px;height:210px;overflow:hidden;pointer-events:none;z-index:2}
+.ruban-coin::before{content:"";position:absolute;top:50px;right:-80px;width:360px;height:34px;transform:rotate(45deg);
+  background:repeating-linear-gradient(90deg,#1b2652 0 2px,#243271 2px 3px);box-shadow:0 3px 8px rgba(27,38,82,.3)}
+.ruban-coin svg{position:absolute;top:26px;right:26px;width:104px;height:auto;transform:rotate(45deg);filter:drop-shadow(0 2px 3px rgba(27,38,82,.35))}
+@media (max-width:520px){.entete-site .ruban-coin{width:140px;height:140px}.ruban-coin::before{top:32px;right:-56px;height:24px;width:260px}.ruban-coin svg{width:68px;top:18px;right:18px}}
+
+/* Impression : jamais de décor */
+@media print{ .cote,.pied-bleu,.bandeau-orga,.outils,.ruban-coin{display:none!important} body::before,body::after{display:none} }
+
+/* Pied de page bleu */
+.pied-bleu{background:var(--bleu-nuit);color:#fff;text-align:center;padding:34px 20px 30px;margin-top:70px;width:100%;position:relative;overflow:hidden}
+.pied-bleu .monogramme{color:#fff;font-size:2.2rem}
+.pied-bleu .monogramme .et{color:var(--or-clair)}
+.pied-bleu p{margin:8px 0 0;color:rgba(255,255,255,.8);font-style:italic}
+.pied-bleu .capitales{color:var(--or-clair)}
+.pied-bleu .orn{position:absolute;opacity:.55;pointer-events:none}
+.pied-bleu .orn.a{width:min(300px,34vw);left:0;bottom:0}
+.pied-bleu .orn.b{width:min(300px,34vw);right:0;bottom:0}
+@media (max-width:720px){.pied-bleu .orn.a,.pied-bleu .orn.b{width:min(190px,46vw);opacity:.32}}
+.pied-bleu > *:not(.orn){position:relative}
+
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--bleu-nuit);color:#fff;
+  padding:10px 20px;border-radius:2px;opacity:0;transition:.25s;pointer-events:none;z-index:999;font-size:.95rem;box-shadow:var(--ombre)}
+.toast.vu{opacity:1;transform:translateX(-50%) translateY(0)}
+
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
