@@ -11,19 +11,103 @@ Il s'affiche avec un couple fictif, « Camille & Sacha », le 12 juin 2027.
 - **Charte** : satin blanc, illustrations bleues façon toile de Jouy, une touche d'or, animation d'ouverture d'un faire-part.
 - **Langue** : tout est en français, textes et code.
 
-## Les pages
+## Ce que fait le site, et pourquoi
+
+Chaque fonctionnalité répond à un besoin concret rencontré en préparant un mariage. Elles sont indépendantes :
+on peut n'en utiliser qu'une partie.
+
+### Déposer ses souvenirs (`/souvenirs/`, pour les invités)
+
+- **Le besoin** : les plus belles photos des mariés sont dans les téléphones de leurs proches. Les récolter par
+  messagerie ou par e-mail est fastidieux, les vidéos ne passent pas, et tout arrive compressé.
+- **Ce que fait la page** : l'invité donne son nom, choisit photos et vidéos, ajoute un mot s'il le souhaite, et envoie.
+  Aucun compte, aucune application à installer. Les fichiers partent en qualité d'origine, par morceaux :
+  si le réseau coupe, l'envoi reprend où il s'était arrêté.
+- **L'intérêt** : un seul lien ou QR code à diffuser, avant le mariage (photos d'enfance, de voyages) comme le jour J
+  (photos de la fête). Les mariés récupèrent tout au même endroit, avec le nom de chaque expéditeur.
+
+### Gérer les souvenirs (`/souvenirs/admin.html`, pour les organisateurs)
+
+- **Le besoin** : tout ce qui est déposé ne doit pas forcément passer sur grand écran, et il faut pouvoir tout récupérer ensuite.
+- **Ce que fait la page** : elle montre chaque envoi, permet de passer une photo en « non projetée », de la recadrer ou
+  de la tourner, de corriger un mot, d'ouvrir ou de fermer le dépôt, et de tout télécharger en un zip (plus un export des mots).
+- **L'intérêt** : les mariés gardent la main sur ce qui est montré, sans rien perdre : une suppression va dans une
+  corbeille, jamais à la poubelle.
+
+### Projection (`/projection/`, pour les organisateurs)
+
+- **Le besoin** : animer la soirée avec les souvenirs reçus, sans monter un diaporama à la main la veille.
+- **Ce que fait la page** : ouverte sur l'ordinateur relié à l'écran de la salle, elle fait défiler photos, vidéos et mots
+  avec le nom de leur auteur. Les nouveaux dépôts s'ajoutent d'eux-mêmes, et un QR code à l'écran invite à en envoyer d'autres.
+- **L'intérêt** : le diaporama se nourrit tout seul pendant la fête, et les invités voient leurs propres photos arriver
+  à l'écran. Les médias sont gardés en mémoire : la projection continue si le réseau de la salle faiblit.
+
+### Plan de table (`/plan-de-table/`, pour les organisateurs)
+
+- **Le besoin** : placer des dizaines d'invités dans une salle réelle, avec le mobilier disponible, les affinités et
+  les régimes alimentaires, et refaire le plan dix fois sans tout recommencer.
+- **Ce que fait la page** : un éditeur à l'échelle de la salle (plan d'architecte en fond si on en a un). On y pose tables
+  et décors, on colle la liste des invités, on les glisse sur les chaises. Il tient le compte des tables et chaises
+  utilisées, garde plusieurs variantes, et imprime le plan, les listes par table, les marque-places et le récapitulatif traiteur.
+- **L'intérêt** : on voit tout de suite si la disposition tient dans la salle, on travaille à deux sans s'écraser,
+  et le même plan sert à l'impression, au traiteur et à la page « Trouver ma table ».
+
+### Trouver ma table (`/plan-de-table/ma-place.html`, pour les invités)
+
+- **Le besoin** : à l'entrée de la salle, tout le monde s'agglutine devant un panneau pour chercher son nom.
+- **Ce que fait la page** : l'invité tape son prénom ou son nom et voit sa table, sa position dans la salle et ses voisins.
+  Elle ne fonctionne que si un plan est publié.
+- **L'intérêt** : un QR code à l'entrée remplace le panneau, et un changement de dernière minute dans le plan
+  est visible aussitôt, sans rien réimprimer. La page ne révèle que le résultat de la recherche, pas la liste des invités.
+
+### Programme détaillé (`/planning/`, pour les organisateurs)
+
+- **Le besoin** : témoins, famille et prestataires doivent savoir qui fait quoi, où et à quelle heure, sur tout le week-end.
+- **Ce que fait la page** : le déroulé minute par minute sur trois jours (la veille, le jour J, le lendemain), avec pour
+  chaque moment un lieu, un responsable, une durée et une catégorie. Une case décide si le moment est montré aux invités.
+- **L'intérêt** : une seule source pour l'équipe, consultable au téléphone le jour J, d'où l'on tire le programme des
+  invités sans le ressaisir.
+
+### Programme (`/programme/`, pour les invités)
+
+- **Le besoin** : « C'est à quelle heure, la cérémonie ? Et le brunch du lendemain ? »
+- **Ce que fait la page** : elle n'affiche que les moments cochés « visibles des invités », avec horaires et lieux,
+  et met en avant le moment en cours le jour J. Elle reste en attente tant que le programme n'est pas publié.
+- **L'intérêt** : les invités ont l'essentiel, sans les coulisses (surprises, préparatifs, logistique).
+
+### Page principale (`/`, pour les mariés et ceux qui les aident)
+
+- **Le besoin** : s'y retrouver entre toutes ces pages, et savoir lesquelles sont prêtes à être diffusées.
+- **Ce que fait la page** : elle réunit tous les outils, indique l'état de chaque page invité (publiée ou non, nombre
+  de visiteurs) et fournit pour chacune le lien à copier, le QR code et une affiche A5 prête à imprimer.
+- **L'intérêt** : un seul lien à retenir pour l'équipe ; les affiches se posent à l'entrée de la salle ou sur les tables.
+
+### Partage après le mariage (`/souvenirs/partage.html#jeton`, pour les proches)
+
+- **Le besoin** : après la fête, la famille veut les photos, sans qu'on lui ouvre la page de gestion.
+- **Ce que fait la page** : avec un lien à jeton et à date limite, elle permet de télécharger toutes les photos et
+  vidéos visibles, en zips de taille raisonnable pour un téléphone.
+- **L'intérêt** : un lien à envoyer, qui ne donne accès qu'au téléchargement et qui expire tout seul.
+
+### L'ouverture du faire-part
+
+À l'arrivée sur une page invité, un faire-part fermé par un ruban s'ouvre sur le site. Ce n'est pas un outil :
+c'est ce qui fait le lien avec le faire-part papier que les invités ont reçu. Elle se passe d'un clic sur « Passer »
+et ne se joue pas chez les personnes qui ont demandé à leur appareil de réduire les animations.
+
+### En résumé
 
 | Adresse | Pour qui | Rôle |
 |---|---|---|
-| `/` | les mariés et ceux qui les aident | Page principale : tous les outils, avec « Copier le lien », « QR code » et affiche A5 à imprimer |
-| `/souvenirs/` | invités | Dépôt de photos, vidéos et mots (envoi par morceaux, reprise en cas de coupure) |
-| `/plan-de-table/ma-place.html` | invités | « Trouver ma table » : nom → table, voisins, mini-plan (seulement si un plan est publié) |
-| `/programme/` | invités | Le déroulé, uniquement les moments cochés « visibles des invités » |
-| `/planning/` | organisateurs | Le programme détaillé, minute par minute |
+| `/` | les mariés et ceux qui les aident | Tous les outils, liens, QR codes, affiches |
+| `/souvenirs/` | invités | Dépôt de photos, vidéos et mots |
+| `/plan-de-table/ma-place.html` | invités | Trouver sa table |
+| `/programme/` | invités | Le déroulé du week-end |
+| `/planning/` | organisateurs | Le programme détaillé |
 | `/plan-de-table/` | organisateurs | L'éditeur de plan de table |
-| `/souvenirs/admin.html` | organisateurs | Trier, masquer, corriger, télécharger les souvenirs (zip) |
-| `/projection/` | organisateurs | Diaporama de la soirée, avec QR code vers `/souvenirs/` |
-| `/souvenirs/partage.html#jeton` | proches, après le mariage | Télécharger toutes les photos et vidéos, en zips par parties |
+| `/souvenirs/admin.html` | organisateurs | Trier, masquer, télécharger les souvenirs |
+| `/projection/` | organisateurs | Diaporama de la soirée |
+| `/souvenirs/partage.html#jeton` | proches, après le mariage | Tout télécharger |
 
 Aucune page invité ne contient de lien vers une autre page : chacun ne voit que ce qu'on lui donne.
 
@@ -33,7 +117,8 @@ Comptez une à deux heures. Rien à installer pour les étapes 1 à 5.
 
 ### 1. Créer votre dépôt
 
-Sur GitHub : **Use this template** > *Create a new repository*. Vous obtenez une copie indépendante, sans l'historique du modèle.
+Copiez les fichiers dans un nouveau dépôt à vous (téléchargement *Code > Download ZIP*, ou *Fork*), de préférence privé
+tant que vous y travaillez.
 
 ### 2. Régler le mariage
 
